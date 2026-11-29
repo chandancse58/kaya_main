@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ newsletter.title }} | Kaya Style Journal{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container">
+        <h1>{{ newsletter.title }}</h1>
+        <ol class="kaya-breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li>Style Journal</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="mx-auto" style="max-width:840px;">
+            {% if newsletter.image %}
+            <img src="{{ newsletter.image.url }}" alt="{{ newsletter.title }}" class="w-100 rounded-4 mb-4 shadow-sm" style="max-height:420px; object-fit:cover;">
+            {% endif %}
+            <div class="lead text-muted mb-4">{{ newsletter.short_description|safe }}</div>
+            <div class="lh-lg mb-5">{{ newsletter.textbox|safe }}</div>
+            <a href="{% url 'home' %}" class="btn btn-outline-kaya rounded-pill px-4">&larr; Back to Home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

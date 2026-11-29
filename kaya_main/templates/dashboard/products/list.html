@@ -1,0 +1,109 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Products Catalog{% endblock %}
+{% block page_subtitle %}Manage sarees, variants, inventory &amp; pricing{% endblock %}
+
+{% block content %}
+<div class="card-panel mb-4">
+    <div class="card-panel-header">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="max-width:240px;" placeholder="Search product name or code...">
+            <select name="category" class="form-select form-select-sm" style="max-width:190px;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="status" class="form-select form-select-sm" style="max-width:150px;">
+                <option value="">All Statuses</option>
+                <option value="published" {% if selected_status == "published" %}selected{% endif %}>Published</option>
+                <option value="draft" {% if selected_status == "draft" %}selected{% endif %}>Draft</option>
+                <option value="out_of_stock" {% if selected_status == "out_of_stock" %}selected{% endif %}>Out of Stock</option>
+            </select>
+            <select name="active" class="form-select form-select-sm" style="max-width:150px;">
+                <option value="">All Visibility</option>
+                <option value="1" {% if selected_active == "1" %}selected{% endif %}>Active (1)</option>
+                <option value="0" {% if selected_active == "0" %}selected{% endif %}>Inactive (0)</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>
+        </form>
+        <a href="{% url 'dashboard_product_add' %}" class="btn btn-sm btn-kaya">
+            <i class="bi bi-plus-lg me-1"></i> Add Product
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Variants</th>
+                    <th>Status</th>
+                    <th>Active</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr class="{% if not p.is_active %}table-secondary opacity-75{% endif %}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            {% if p.product_image %}
+                            <img src="{{ p.product_image.url }}" alt="{{ p.name }}" class="rounded border" style="width:46px;height:46px;object-fit:cover;">
+                            {% else %}
+                            <div class="rounded border bg-light d-flex align-items-center justify-content-center" style="width:46px;height:46px;"><i class="bi bi-image text-muted"></i></div>
+                            {% endif %}
+                            <div>
+                                <div class="fw-semibold">{{ p.name|truncatechars:42 }}</div>
+                                <small class="text-muted">Code: {{ p.productcode }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {{ p.category.name }}
+                        {% if not p.category.is_active %}<span class="badge bg-danger ms-1" style="font-size:0.65rem;">Cat Off</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="fw-semibold">₹{{ p.dist_price }}</div>
+                        {% if p.mrp_price %}<small class="text-muted text-decoration-line-through">₹{{ p.mrp_price }}</small>{% endif %}
+                    </td>
+                    <td><span class="badge badge-soft-info">{{ p.variants.count }} variants</span></td>
+                    <td>
+                        <span class="badge {% if p.status == 'published' %}badge-soft-success{% elif p.status == 'out_of_stock' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
+                            {{ p.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if p.is_active %}
+                        <span class="badge badge-soft-success">Active (1)</span>
+                        {% else %}
+                        <span class="badge badge-soft-danger">Inactive (0)</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" action="{% url 'dashboard_product_toggle' p.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if p.is_active %}btn-outline-secondary{% else %}btn-success{% endif %}" title="{% if p.is_active %}Deactivate (set 0){% else %}Activate (set 1){% endif %}">
+                                {% if p.is_active %}Hide{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                        {% if p.is_active and p.category.is_active and p.status == 'published' %}
+                        <a href="{% url 'product_detail' p.slug %}" target="_blank" class="btn btn-sm btn-light border" title="View on Store"><i class="bi bi-eye"></i></a>
+                        {% endif %}
+                        <a href="{% url 'dashboard_product_edit' p.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form method="post" action="{% url 'dashboard_product_delete' p.pk %}" class="d-inline" onsubmit="return confirm('Delete this product?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No products found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

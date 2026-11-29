@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.seo_title|default:product.name }} | Kaya Fashion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pdp-gallery-wrap {
+        position: sticky;
+        top: 88px;
+    }
+    .pdp-thumbs {
+        max-height: 560px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+    .pdp-main-frame {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid var(--kaya-border);
+        background: var(--kaya-cream);
+        aspect-ratio: 3 / 4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: crosshair;
+    }
+    .pdp-main-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.15s ease-out;
+    }
+    .pdp-main-frame.zoom-active img {
+        transform: scale(2.2);
+        transition: none;
+    }
+    .pdp-zoom-hint {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        background: rgba(31, 26, 28, 0.72);
+        color: #fff;
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        pointer-events: none;
+    }
+    .variant-pill {
+        border: 1.5px solid #d9d0d3;
+        background: #fff;
+        color: var(--kaya-ink);
+        padding: 7px 14px;
+        font-size: 13.5px;
+        font-weight: 500;
+        transition: all 0.18s ease;
+    }
+    .variant-pill:hover {
+        border-color: var(--kaya-brand);
+        background: var(--kaya-brand-light);
+        color: var(--kaya-brand);
+    }
+    .variant-pill.active,
+    .btn.variant-pill.active,
+    .variant-pill.active:hover,
+    .variant-pill.active:focus {
+        border-color: var(--kaya-brand) !important;
+        background-color: var(--kaya-brand) !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(125, 34, 72, 0.28);
+    }
+    .variant-pill.active .js-color-dot {
+        border-color: #ffffff !important;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+    #productTab .nav-link {
+        color: var(--kaya-brand);
+        border: 1px solid var(--kaya-border);
+        background: #fff;
+        font-weight: 500;
+    }
+    #productTab .nav-link.active {
+        background-color: var(--kaya-brand) !important;
+        border-color: var(--kaya-brand) !important;
+        color: #ffffff !important;
+        font-weight: 600;
+    }
+    .pdp-trust-box {
+        background: var(--kaya-cream);
+        border: 1px solid var(--kaya-border);
+        border-radius: 14px;
+        padding: 14px 16px;
+    }
+    .pdp-description-body {
+        font-size: 14px;
+        line-height: 1.75;
+        color: #4f474a;
+        overflow-wrap: break-word;
+    }
+    .pdp-description-body p {
+        margin-bottom: 0.65rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-3">
+    <div class="container">
+        <ol class="kaya-breadcrumb flex-wrap">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li><a href="{% url 'product_category_view' product.category.slug %}">{{ product.category.name }}</a></li>
+            <li>/</li>
+            <li class="text-truncate" style="max-width:340px;">{{ product.name }}</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="row g-4 g-lg-5 align-items-start">
+            <!-- Left: Sticky Product Gallery -->
+            <div class="col-lg-6">
+                <div class="pdp-gallery-wrap">
+                    <div class="row g-2 g-md-3">
+                        <div class="col-3 col-sm-2">
+                            <div class="vertical-container pdp-thumbs" id="product-thumbnails">
+                                {% for gallery_item in images %}
+                                <button type="button"
+                                        class="image-item {% if forloop.first %}active{% endif %}"
+                                        data-variant-id="{{ gallery_item.variant_id|default_if_none:'' }}"
+                                        data-is-primary="{% if gallery_item.is_primary %}1{% else %}0{% endif %}"
+                                        data-image-src="{{ gallery_item.image.url }}"
+                                        aria-label="View image {{ forloop.counter }}">
+                                    <img src="{{ gallery_item.image.url }}" alt="{{ gallery_item.alt_text|default:product.name }}" loading="lazy">
+                                </button>
+                                {% empty %}
+                                    {% if product.product_image %}
+                                    <button type="button" class="image-item active" data-variant-id="" data-image-src="{{ product.product_image.url }}">
+                                        <img src="{{ product.product_image.url }}" alt="{{ product.name }}">
+                                    </button>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-9 col-sm-10">
+                            <div class="pdp-main-frame" id="product-zoom-container">
+                                {% with first_image=images.first %}
+                                    {% if first_image %}
+                                        <img id="main-product-image" src="{{ first_image.image.url }}" alt="{{ product.name }}">
+                                    {% elif product.product_image %}
+                                        <img id="main-product-image" src="{{ product.product_image.url }}" alt="{{ product.name }}">
+                                    {% else %}
+                                        <div class="p-5 text-center text-muted">No product image available.</div>
+                                    {% endif %}
+                                {% endwith %}
+                                <span class="pdp-zoom-hint d-none d-lg-inline-flex align-items-center gap-1">
+                                    <i class="bi bi-zoom-in"></i> Hover to zoom
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Commercial Purchase Panel + Details -->
+            <div class="col-lg-6">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <span class="badge rounded-pill px-3 py-2" style="background:var(--kaya-brand-light);color:var(--kaya-brand);">
+                        {{ product.category.name }}
+                    </span>
+                    <small class="text-muted">SKU / Code: <span class="fw-semibold" style="color:var(--kaya-brand);" id="pdpSelectedSku">{{ first_variant.sku|default:product.productcode }}</span></small>
+                </div>
+
+                <h1 class="fw-bold mb-2" style="font-size:2.1rem; line-height:1.2;">{{ product.name }}</h1>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <a href="#productTabSection" class="text-decoration-none d-inline-flex align-items-center gap-2">
+                        <span class="badge bg-success text-white px-2 py-1">
+                            {{ avg_rating }} <i class="bi bi-star-fill ms-1" style="font-size:10px;"></i>
+                        </span>
+                        <span class="small text-muted">{{ reviews.count }} Customer Review{{ reviews.count|pluralize }}</span>
+                    </a>
+                    <span class="text-muted small">&bull;</span>
+                    <span id="stockStatusBadge" class="small fw-semibold {% if product.is_out_of_stock %}text-danger{% else %}text-success{% endif %}">
+                        {% if product.is_out_of_stock %}
+                            <i class="bi bi-x-circle-fill me-1"></i>Out of Stock
+                        {% else %}
+                            <i class="bi bi-check-circle-fill me-1"></i>In Stock
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Price Block -->
+                <div class="p-3 rounded-4 mb-4 border" style="background:#fcf9f7;">
+                    <div class="d-flex flex-wrap align-items-baseline gap-2">
+                        <span class="fs-2 fw-bold" style="color:var(--kaya-brand);">₹{{ product.dist_price|floatformat:2 }}</span>
+                        {% if product.mrp_price %}
+                        <del class="fs-5 text-muted">₹{{ product.mrp_price }}</del>
+                        {% endif %}
+                        {% if discount_percent > 0 %}
+                        <span class="badge bg-danger-subtle text-danger fw-bold px-2 py-1">{{ discount_percent }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    <small class="text-muted d-block mt-1">Inclusive of all taxes • Free Pan-India Delivery</small>
+                </div>
+
+                <!-- Color Variant Selector -->
+                {% if variants %}
+                <div class="mb-4">
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+                        <span class="small fw-bold text-uppercase text-muted">Color:</span>
+                        <span class="small fw-bold" style="color:var(--kaya-brand);" id="selectedColorLabel">
+                            {{ first_variant.color|default:first_variant.sku }}
+                        </span>
+                        <span class="small text-muted {% if not first_variant.size %}d-none{% endif %}" id="pdpSizeWrap">
+                            &bull; Size: <strong style="color:var(--kaya-brand);" id="pdpSelectedSize">{{ first_variant.size|default:"" }}</strong>
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for variant in variants %}
+                        <label class="btn rounded-pill d-inline-flex align-items-center gap-2 variant-pill {% if first_variant and variant.id == first_variant.id %}active{% elif not first_variant and forloop.first %}active{% endif %}" style="cursor:pointer;">
+                            <input type="radio"
+                                   class="d-none js-variant-radio"
+                                   name="color"
+                                   value="{{ variant.id }}"
+                                   data-variant-id="{{ variant.id }}"
+                                   data-variant-label="{{ variant.color|default:variant.sku }}"
+                                   data-variant-sku="{{ variant.sku }}"
+                                   data-variant-size="{{ variant.size|default:'' }}"
+                                   data-variant-qty="{{ variant.quantity|default:0 }}"
+                                   {% if first_variant and variant.id == first_variant.id %}checked{% elif not first_variant and forloop.first %}checked{% endif %}>
+                            {% if variant.color %}
+                            <span class="rounded-circle border d-inline-block js-color-dot" data-color="{{ variant.color|lower }}" style="width:15px;height:15px;background-color:{{ variant.color|lower }};"></span>
+                            <span>{{ variant.color }}</span>
+                            {% else %}
+                            <span>{{ variant.sku }}</span>
+                            {% endif %}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Quantity + CTA Buttons -->
+                <form method="POST" action="{% url 'add_to_cart' product.slug %}" id="productAddToCartForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="variant_id" id="selected-variant-id" value="{{ first_variant.id|default:'' }}">
+
+                    <div class="row g-2 align-items-center mb-4">
+                        <div class="col-auto">
+                            <div class="input-group" style="width:126px;">
+                                <button type="button" class="btn btn-outline-secondary" id="qtyDec" aria-label="Decrease quantity">-</button>
+                                <input type="number" name="quantity" id="qtyInput" value="1" min="1" class="form-control text-center fw-semibold">
+                                <button type="button" class="btn btn-outline-secondary" id="qtyInc" aria-label="Increase quantity">+</button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm">
+                            <button type="submit" id="pdpAddToCartBtn" name="action_type" value="add" class="btn btn-kaya w-100 rounded-pill py-2 fw-semibold" {% if product.is_out_of_stock %}disabled{% endif %}>
+                                {% if product.is_out_of_stock %}
+                                    Out of Stock
+                                {% else %}
+                                    <i class="bi bi-bag-plus me-1"></i> Add to Cart
+                                {% endif %}
+                            </button>
+                        </div>
+                        <div class="col">
+                            <button type="submit" id="pdpBuyNowBtn" name="action_type" value="buy_now" class="btn btn-outline-kaya w-100 rounded-pill py-2 fw-semibold" {% if product.is_out_of_stock %}disabled{% endif %}>
+                                <i class="bi bi-lightning-charge me-1"></i> Buy Now
+                            </button>
+                        </div>
+                        <div class="col-auto">
+                            <button type="button"
+                                    class="kaya-icon-btn js-wishlist-toggle {% if product.id in wishlist_product_ids %}active{% endif %}"
+                                    data-url="{% url 'toggle_wishlist' product.slug %}"
+                                    title="Save to Wishlist">
+                                <i class="bi {% if product.id in wishlist_product_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Delivery & Assurance Strip -->
+                <div class="pdp-trust-box mb-4">
+                    <div class="row g-2 small">
+                        <div class="col-6 d-flex align-items-center gap-2">
+                            <i class="bi bi-truck fs-5" style="color:var(--kaya-brand);"></i>
+                            <span>Dispatched in 24–48 hrs</span>
+                        </div>
+                        <div class="col-6 d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check fs-5" style="color:var(--kaya-brand);"></i>
+                            <span>100% Authentic Craft</span>
+                        </div>
+                        <div class="col-6 d-flex align-items-center gap-2">
+                            <i class="bi bi-cash-coin fs-5" style="color:var(--kaya-brand);"></i>
+                            <span>UPI, Cards &amp; COD</span>
+                        </div>
+                        <div class="col-6 d-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-repeat fs-5" style="color:var(--kaya-brand);"></i>
+                            <span>Easy Return Support</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Overview -->
+                <div class="border-top pt-3">
+                    <h5 class="fw-bold mb-2">Product Highlights</h5>
+                    <div class="pdp-description-body">
+                        {{ product.description|safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs: Specifications / Full Description / Customer Reviews -->
+        <div class="mt-5 pt-4 border-top" id="productTabSection">
+            <ul class="nav nav-pills mb-4 gap-2" id="productTab" role="tablist">
+                <li class="nav-item"><button class="nav-link active rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-desc" type="button">Description</button></li>
+                <li class="nav-item"><button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-specs" type="button">Fabric &amp; Care</button></li>
+                <li class="nav-item"><button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-reviews" type="button">Reviews ({{ reviews.count }})</button></li>
+            </ul>
+
+            <div class="tab-content bg-light rounded-4 p-4 border">
+                <div class="tab-pane fade show active pdp-description-body" id="tab-desc">
+                    {{ product.description|safe }}
+                </div>
+                <div class="tab-pane fade pdp-description-body" id="tab-specs">
+                    {% if product.key_features %}
+                        {{ product.key_features|safe }}
+                    {% else %}
+                        <ul class="mb-0">
+                            <li>Includes unstitched matching blouse piece.</li>
+                            <li>Care Instruction: Dry clean recommended to preserve weave lustre and zari richness.</li>
+                            <li>Note: Slight color variations may occur due to studio lighting and screen resolution.</li>
+                        </ul>
+                    {% endif %}
+                </div>
+                <div class="tab-pane fade" id="tab-reviews">
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            {% for review in reviews %}
+                            <div class="bg-white rounded-3 p-3 mb-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="small">{{ review.name }}</strong>
+                                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                <div class="text-warning small mb-2">
+                                    {% for i in "12345" %}
+                                        <i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                                <p class="small text-muted mb-0">{{ review.comment }}</p>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted mb-0">No reviews yet. Be the first to review this saree!</p>
+                            {% endfor %}
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="bg-white rounded-4 p-4 border">
+                                <h6 class="fw-bold mb-3">Write a Review</h6>
+                                <form id="review-form" method="POST">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold d-block">Rating*</label>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            {% for s in "12345" %}
+                                            <input type="radio" class="btn-check" name="stars" id="star{{ s }}" value="{{ s }}" required>
+                                            <label class="btn btn-outline-warning text-dark" for="star{{ s }}">{{ s }} ★</label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <input type="text" name="name" class="form-control form-control-sm" placeholder="Your Name*" required>
+                                    </div>
+                                    <div class="mb-2">
+                                        <input type="email" name="email" class="form-control form-control-sm" placeholder="Your Email*" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <textarea name="comment" rows="3" class="form-control form-control-sm" placeholder="Share your experience..." required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-kaya btn-sm w-100 rounded-pill">Submit Review</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products %}
+        <div class="mt-5 pt-4">
+            <h3 class="fw-bold mb-4">You May Also Like</h3>
+            <div class="row g-4">
+                {% for related_product in related_products %}
+                <div class="col-6 col-md-3">
+                    {% include "home/partials/product_card.html" with product=related_product %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Quantity stepper
+    const qtyInput = document.getElementById("qtyInput");
+    document.getElementById("qtyDec")?.addEventListener("click", () => {
+        qtyInput.value = Math.max(1, (parseInt(qtyInput.value) || 1) - 1);
+    });
+    document.getElementById("qtyInc")?.addEventListener("click", () => {
+        qtyInput.value = (parseInt(qtyInput.value) || 1) + 1;
+    });
+
+    // Multi-word color swatch mapping
+    const colorMap = {
+        "deep plum": "#5b1e48",
+        "plum": "#673147",
+        "wine": "#722f37",
+        "mustard": "#d4a017",
+        "peach": "#ffcba4",
+        "rama green": "#0e6b62",
+        "royal blue": "#24478f",
+        "navy blue": "#1c2841",
+        "deep green": "#164a32"
+    };
+    document.querySelectorAll(".js-color-dot").forEach(dot => {
+        const key = (dot.dataset.color || "").trim();
+        if (colorMap[key]) {
+            dot.style.backgroundColor = colorMap[key];
+        }
+    });
+
+    // Gallery & Variant binding
+    const gallery = document.getElementById("product-thumbnails");
+    const mainImage = document.getElementById("main-product-image");
+    const variantInput = document.getElementById("selected-variant-id");
+    const colorLabelEl = document.getElementById("selectedColorLabel");
+    const variantRadios = document.querySelectorAll(".js-variant-radio");
+    const thumbnails = gallery ? Array.from(gallery.querySelectorAll(".image-item")) : [];
+
+    function showImage(thumbnail) {
+        if (!thumbnail || !mainImage) return;
+        mainImage.src = thumbnail.dataset.imageSrc;
+        mainImage.style.transform = "scale(1)";
+        thumbnails.forEach(t => t.classList.toggle("active", t === thumbnail));
+    }
+
+    function updateVariantSelection(radio) {
+        const selectedId = String(radio?.dataset?.variantId || radio?.value || "");
+        if (variantInput) variantInput.value = selectedId;
+        if (colorLabelEl && radio?.dataset?.variantLabel) {
+            colorLabelEl.textContent = radio.dataset.variantLabel;
+        }
+        const skuEl = document.getElementById("pdpSelectedSku");
+        if (skuEl && radio?.dataset?.variantSku) {
+            skuEl.textContent = radio.dataset.variantSku;
+        }
+        const sizeWrap = document.getElementById("pdpSizeWrap");
+        const sizeEl = document.getElementById("pdpSelectedSize");
+        if (sizeWrap && sizeEl) {
+            const sz = (radio?.dataset?.variantSize || "").trim();
+            sizeEl.textContent = sz;
+            sizeWrap.classList.toggle("d-none", !sz);
+        }
+
+        // Update stock badge & CTA state based on selected variant quantity
+        const vQty = parseInt(radio?.dataset?.variantQty ?? "{{ product.available_stock }}", 10);
+        const stockBadge = document.getElementById("stockStatusBadge");
+        const addBtn = document.getElementById("pdpAddToCartBtn");
+        const buyBtn = document.getElementById("pdpBuyNowBtn");
+        const isOos = isNaN(vQty) ? {{ product.is_out_of_stock|yesno:"true,false" }} : vQty <= 0;
+        if (stockBadge) {
+            stockBadge.className = "small fw-semibold " + (isOos ? "text-danger" : "text-success");
+            stockBadge.innerHTML = isOos
+                ? '<i class="bi bi-x-circle-fill me-1"></i>Out of Stock'
+                : '<i class="bi bi-check-circle-fill me-1"></i>In Stock';
+        }
+        if (addBtn) {
+            addBtn.disabled = isOos;
+            addBtn.innerHTML = isOos ? 'Out of Stock' : '<i class="bi bi-bag-plus me-1"></i> Add to Cart';
+        }
+        if (buyBtn) {
+            buyBtn.disabled = isOos;
+        }
+        if (qtyInput && !isOos && vQty > 0) {
+            qtyInput.max = String(vQty);
+            if (parseInt(qtyInput.value || "1", 10) > vQty) qtyInput.value = String(vQty);
+        }
+
+        const exactMatches = thumbnails.filter(t => (t.dataset.variantId || "") === selectedId);
+        const sharedMatches = thumbnails.filter(t => !(t.dataset.variantId || ""));
+        const visibleSet = new Set(
+            exactMatches.length > 0 ? [...exactMatches, ...sharedMatches] : sharedMatches
+        );
+
+        const visible = [];
+        thumbnails.forEach(thumb => {
+            const show = visibleSet.has(thumb);
+            thumb.hidden = !show;
+            thumb.style.display = show ? "block" : "none";
+            if (show) visible.push(thumb);
+        });
+
+        if (visible.length > 0) {
+            const preferred = visible.find(t => t.dataset.isPrimary === "1") || visible[0];
+            showImage(preferred);
+        } else if (thumbnails.length > 0) {
+            thumbnails.forEach(t => {
+                t.hidden = false;
+                t.style.display = "block";
+            });
+            const preferred = thumbnails.find(t => t.dataset.isPrimary === "1") || thumbnails[0];
+            showImage(preferred);
+        }
+    }
+
+    gallery?.addEventListener("click", function (e) {
+        const thumb = e.target.closest(".image-item");
+        if (thumb && !thumb.hidden) showImage(thumb);
+    });
+
+    variantRadios.forEach(radio => {
+        radio.addEventListener("change", function () {
+            document.querySelectorAll(".variant-pill").forEach(p => p.classList.remove("active"));
+            this.closest(".variant-pill")?.classList.add("active");
+            updateVariantSelection(this);
+        });
+    });
+
+    // Apply initial color filter immediately on page load
+    const initialVariant = document.querySelector(".js-variant-radio:checked") || variantRadios[0];
+    if (initialVariant) {
+        initialVariant.checked = true;
+        updateVariantSelection(initialVariant);
+    } else if (thumbnails.length > 0) {
+        showImage(thumbnails[0]);
+    }
+
+    // Image Zoom
+    const container = document.getElementById("product-zoom-container");
+    if (container && mainImage) {
+        container.addEventListener("mouseenter", () => {
+            if (window.innerWidth > 991) container.classList.add("zoom-active");
+        });
+        container.addEventListener("mousemove", (e) => {
+            if (window.innerWidth <= 991) return;
+            const rect = container.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            mainImage.style.transformOrigin = `${x * 100}% ${y * 100}%`;
+            mainImage.style.transform = "scale(2.2)";
+        });
+        container.addEventListener("mouseleave", () => {
+            container.classList.remove("zoom-active");
+            mainImage.style.transform = "scale(1)";
+        });
+    }
+});
+</script>
+{% endblock %}

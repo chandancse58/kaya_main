@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_number }} | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h1 class="mb-0">Order {{ order.order_number }}</h1>
+            <small class="text-muted">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'customer_order_invoice_download' order.pk %}" class="btn btn-kaya btn-sm rounded-pill px-3">
+                <i class="bi bi-download me-1"></i>Download Invoice
+            </a>
+            <a href="{% url 'customer_orders' %}" class="btn btn-outline-kaya btn-sm rounded-pill px-3">&larr; All Orders</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Order Items</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr><th>Item</th><th>SKU</th><th class="text-center">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            {% if item.variant_image_url %}
+                                            <img src="{{ item.variant_image_url }}" alt="{{ item.product_name }}" class="rounded border flex-shrink-0" style="width:52px;height:52px;object-fit:cover;">
+                                            {% endif %}
+                                            <div>
+                                                <a href="{% url 'product_detail' item.product.slug %}{% if item.matched_variant %}?variant={{ item.matched_variant.pk }}{% endif %}" class="fw-semibold text-dark text-decoration-none">{{ item.product_name }}</a>
+                                                {% include "includes/order_item_variant_meta.html" with item=item show_dot=True hide_sku=True %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><code>{{ item.product_sku }}</code></td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">₹{{ item.unit_price|floatformat:2 }}</td>
+                                    <td class="text-end fw-semibold">₹{{ item.total_price|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card border rounded-4 p-3 h-100">
+                            <h6 class="fw-bold">Billing Address</h6>
+                            <pre class="small text-muted mb-0" style="white-space:pre-wrap;font-family:inherit;">{{ order.billing_address }}</pre>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border rounded-4 p-3 h-100">
+                            <h6 class="fw-bold">Shipping Address</h6>
+                            <pre class="small text-muted mb-0" style="white-space:pre-wrap;font-family:inherit;">{{ order.shipping_address }}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                {% if order.status_logs.all %}
+                <div class="card border rounded-4 p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2" style="color:var(--kaya-brand);"></i>Order Status Timeline</h5>
+                    <div class="list-group list-group-flush">
+                        {% for log in order.status_logs.all %}
+                        <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <span class="badge {% if log.status == 'DELIVERED' %}bg-success{% elif log.status == 'CANCELLED' or log.status == 'REFUNDED' %}bg-danger{% elif log.status == 'SHIPPED' %}bg-info text-dark{% else %}bg-light text-dark border{% endif %} me-2">
+                                    {{ log.get_status_display }}
+                                </span>
+                                {% if log.note %}
+                                <small class="text-muted">{{ log.note }}</small>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted text-nowrap">{{ log.created_at|date:"d M Y, h:i A" }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Summary</h5>
+                    <div class="d-flex justify-content-between small mb-2"><span>Order Status</span><strong class="text-primary">{{ order.get_order_status_display }}</strong></div>
+                    <div class="d-flex justify-content-between small mb-2"><span>Payment</span><strong>{{ order.payment_method_label }} ({{ order.get_payment_status_display }})</strong></div>
+                    {% if order.tracking_number %}
+                    <div class="alert alert-info py-2 small mt-2">
+                        <strong>Tracking:</strong> {{ order.courier_name|default:"Courier" }} — <code>{{ order.tracking_number }}</code>
+                    </div>
+                    {% endif %}
+                    <hr>
+                    <div class="d-flex justify-content-between small mb-2"><span>Subtotal</span><span>₹{{ order.subtotal|floatformat:2 }}</span></div>
+                    {% if order.discount_amount > 0 %}
+                    <div class="d-flex justify-content-between small mb-2 text-success"><span>Discount</span><span>-₹{{ order.discount_amount|floatformat:2 }}</span></div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between small mb-2"><span>Shipping</span><span>₹{{ order.shipping_fee|floatformat:2 }}</span></div>
+                    <div class="d-flex justify-content-between fw-bold fs-5 pt-2 border-top"><span>Total</span><span style="color:var(--kaya-brand);">₹{{ order.total_amount|floatformat:2 }}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

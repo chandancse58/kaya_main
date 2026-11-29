@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Create Account | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background:linear-gradient(135deg, #fdf2f4 0%, #fcf8f5 100%);">
+    <div class="container">
+        <div class="mx-auto bg-white rounded-4 shadow-sm border p-4 p-md-5" style="max-width:720px;">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold mb-1">Create Your Account</h2>
+                <p class="text-muted small mb-0">Join Kaya Fashion for faster checkout &amp; order tracking</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <h6 class="fw-bold border-bottom pb-2 mb-3">Account Credentials</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Full Name*</label>{{ form.name }}<div class="text-danger small">{{ form.name.errors }}</div></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Username*</label>{{ form.username }}<div class="text-danger small">{{ form.username.errors }}</div></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Email*</label>{{ form.email }}<div class="text-danger small">{{ form.email.errors }}</div></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Mobile Number*</label>{{ form.mobile }}<div class="text-danger small">{{ form.mobile.errors }}</div></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Password*</label>{{ form.password }}<div class="text-danger small">{{ form.password.errors }}</div></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Confirm Password*</label>{{ form.confirm_password }}<div class="text-danger small">{{ form.confirm_password.errors }}</div></div>
+                </div>
+
+                <h6 class="fw-bold border-bottom pb-2 mb-3">Default Delivery Address</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-12"><label class="form-label small fw-semibold">Street Address*</label>{{ form.address }}<div class="text-danger small">{{ form.address.errors }}</div></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">City*</label>{{ form.city }}<div class="text-danger small">{{ form.city.errors }}</div></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">State*</label>{{ form.state }}<div class="text-danger small">{{ form.state.errors }}</div></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">PIN Code*</label>{{ form.pincode }}<div class="text-danger small">{{ form.pincode.errors }}</div></div>
+                </div>
+
+                <button type="submit" class="btn btn-kaya w-100 rounded-pill py-2 fw-semibold">Register Account</button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top small">
+                Already have an account?
+                <a href="{% url 'mobile_otp_login' %}" class="fw-semibold text-decoration-none ms-1" style="color:var(--kaya-brand);">Sign in with Mobile OTP</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

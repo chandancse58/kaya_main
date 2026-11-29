@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ page.meta_title|default:"About Kaya Fashion" }}{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container">
+        <h1>{{ page.title|default:"About Kaya Fashion" }}</h1>
+        <ol class="kaya-breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li>About Us</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="mx-auto bg-white border rounded-4 p-4 p-md-5 shadow-sm" style="max-width:920px;">
+            {% if page and page.description %}
+                <div class="lh-lg">{{ page.description|safe }}</div>
+            {% else %}
+                <h2 class="fw-bold mb-3">Crafting Timeless Elegance</h2>
+                <p class="text-muted lh-lg">
+                    Kaya Fashion brings together heritage Indian weaves, fine Banarasi and soft silks, and contemporary festive silhouettes designed for effortless grace.
+                </p>
+            {% endif %}
+            <div class="mt-4 pt-3 border-top">
+                <a href="{% url 'shop' %}" class="btn btn-kaya rounded-pill px-4">Explore Our Collections</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

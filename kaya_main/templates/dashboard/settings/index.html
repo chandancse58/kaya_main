@@ -1,0 +1,112 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Storefront &amp; Settings{% endblock %}
+{% block page_title %}Storefront, Banners &amp; Settings{% endblock %}
+{% block page_subtitle %}Manage brand details, homepage banners &amp; informational pages{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-panel p-4">
+            <h6 class="fw-semibold mb-3">Website Settings</h6>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3"><label class="form-label small fw-semibold">Site Title</label>{{ form.site_title }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Contact Email</label>{{ form.email }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Contact Phone</label>{{ form.contact_number }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold">City</label>{{ form.city }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Address</label>{{ form.address }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Logo</label>{{ form.logo }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Favicon</label>{{ form.favicon }}</div>
+                <hr class="my-3">
+                <h6 class="fw-semibold small text-uppercase text-muted mb-3">Social Media Links</h6>
+                <div class="mb-3"><label class="form-label small fw-semibold"><i class="bi bi-instagram me-1"></i>Instagram URL</label>{{ form.instagram_url }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold"><i class="bi bi-facebook me-1"></i>Facebook URL</label>{{ form.facebook_url }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold"><i class="bi bi-youtube me-1"></i>YouTube URL</label>{{ form.youtube_url }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold"><i class="bi bi-pinterest me-1"></i>Pinterest URL</label>{{ form.pinterest_url }}</div>
+                <div class="mb-3"><label class="form-label small fw-semibold"><i class="bi bi-whatsapp me-1"></i>WhatsApp URL</label>{{ form.whatsapp_url }}</div>
+                <hr class="my-3">
+                <h6 class="fw-semibold small text-uppercase text-muted mb-3"><i class="bi bi-code-slash me-1"></i>Google Tag / Ad Manager</h6>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Head Script (&lt;head&gt;)</label>
+                    {{ form.google_tag_head_script }}
+                    <small class="text-muted d-block mt-1">Paste Google Tag Manager (head), Google Ad Manager (GPT), or GA4 script tags.</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Body Snippet (&lt;body&gt;)</label>
+                    {{ form.google_tag_body_script }}
+                    <small class="text-muted d-block mt-1">Optional GTM <code>&lt;noscript&gt;</code> snippet injected after opening <code>&lt;body&gt;</code>.</small>
+                </div>
+                <button type="submit" class="btn btn-kaya w-100">Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-panel mb-4">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Homepage &amp; Promotional Banners</h6>
+                <a href="{% url 'dashboard_banner_add' %}" class="btn btn-sm btn-kaya"><i class="bi bi-plus-lg me-1"></i> Add Banner</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr><th>Preview</th><th>Title</th><th>Type</th><th>Order</th><th>Status</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for b in banners %}
+                        <tr>
+                            <td>{% if b.image %}<img src="{{ b.image.url }}" class="rounded" style="width:70px;height:38px;object-fit:cover;">{% endif %}</td>
+                            <td class="fw-medium">{{ b.title|default:"Banner" }}</td>
+                            <td><span class="badge badge-soft-info">{{ b.banner_type|default:"home" }}</span></td>
+                            <td>{{ b.order }}</td>
+                            <td><span class="badge {% if b.is_active %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{% if b.is_active %}Active{% else %}Hidden{% endif %}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'dashboard_banner_edit' b.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form method="post" action="{% url 'dashboard_banner_delete' b.pk %}" class="d-inline" onsubmit="return confirm('Delete banner?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-3">No banners uploaded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Information Pages</h6>
+                <a href="{% url 'dashboard_page_add' %}" class="btn btn-sm btn-outline-kaya"><i class="bi bi-plus-lg me-1"></i> Add Page</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr><th>Title</th><th>Slug</th><th>Status</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for pg in pages %}
+                        <tr>
+                            <td class="fw-medium">{{ pg.title }}</td>
+                            <td><code>/{{ pg.slug }}</code></td>
+                            <td><span class="badge {% if pg.is_active %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{% if pg.is_active %}Active{% else %}Draft{% endif %}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'dashboard_page_edit' pg.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form method="post" action="{% url 'dashboard_page_delete' pg.pk %}" class="d-inline" onsubmit="return confirm('Delete page?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No pages configured.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

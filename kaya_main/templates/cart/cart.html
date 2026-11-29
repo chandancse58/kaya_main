@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Shopping Cart | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container">
+        <h1>Shopping Bag</h1>
+        <ol class="kaya-breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li>Cart</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        {% if cart_items %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <form method="POST" action="{% url 'update_cart' %}">
+                    {% csrf_token %}
+                    <div class="card border rounded-4 overflow-hidden">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th style="width:130px;">Quantity</th>
+                                        <th>Total</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart_items %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                {% if item.variant_image_url %}
+                                                <img src="{{ item.variant_image_url }}" alt="{{ item.product_name }}" class="rounded border flex-shrink-0" style="width:68px;height:68px;object-fit:cover;">
+                                                {% endif %}
+                                                <div>
+                                                    <a href="{% url 'product_detail' item.product.slug %}{% if item.matched_variant %}?variant={{ item.matched_variant.pk }}{% endif %}" class="fw-semibold text-dark text-decoration-none">{{ item.product_name }}</a>
+                                                    {% include "includes/order_item_variant_meta.html" with item=item show_dot=True %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>₹{{ item.unit_price|floatformat:2 }}</td>
+                                        <td>
+                                            <input type="number" name="quantity_{{ item.id }}" value="{{ item.quantity }}" min="1" class="form-control form-control-sm text-center" required>
+                                        </td>
+                                        <td class="fw-bold">₹{{ item.total_price|floatformat:2 }}</td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-outline-danger remove-cart-item" data-url="{% url 'remove_cart_item' item.id %}" title="Remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="p-3 bg-light d-flex flex-wrap justify-content-between gap-2">
+                            <a href="{% url 'shop' %}" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">&larr; Continue Shopping</a>
+                            <button type="submit" class="btn btn-outline-kaya rounded-pill px-4 btn-sm">Update Cart</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Order Summary</h5>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span>Total Items</span>
+                        <strong>{{ total_quantity }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span>Subtotal</span>
+                        <span>₹{{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    {% if discount_amount > 0 %}
+                    <div class="d-flex justify-content-between small mb-2 text-success">
+                        <span>Coupon Discount</span>
+                        <span>-₹{{ discount_amount|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between small mb-3">
+                        <span>Shipping</span>
+                        <span class="text-success">{% if shipping_fee > 0 %}₹{{ shipping_fee|floatformat:2 }}{% else %}FREE{% endif %}</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-5 pt-3 border-top mb-4">
+                        <span>Total Payable</span>
+                        <span style="color:var(--kaya-brand);">₹{{ total_amount|floatformat:2 }}</span>
+                    </div>
+                    <a href="{% url 'checkout' %}" class="btn btn-kaya w-100 rounded-pill py-2 fw-semibold">
+                        Proceed to Checkout &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-bag fs-1 text-muted d-block mb-3"></i>
+            <h4>Your shopping bag is empty</h4>
+            <p class="text-muted small mb-4">Discover our curated silk &amp; designer sarees.</p>
+            <a href="{% url 'shop' %}" class="btn btn-kaya rounded-pill px-5 py-2">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

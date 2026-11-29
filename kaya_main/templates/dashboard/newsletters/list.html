@@ -1,0 +1,59 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Newsletters{% endblock %}
+{% block page_title %}Newsletters &amp; Subscribers{% endblock %}
+{% block page_subtitle %}Publish style guides and manage subscriber list{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Editorial Posts</h6>
+                <a href="{% url 'dashboard_newsletter_add' %}" class="btn btn-sm btn-kaya"><i class="bi bi-plus-lg me-1"></i> New Article</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr><th>Title</th><th>Status</th><th>Date</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for n in newsletters %}
+                        <tr>
+                            <td class="fw-medium">{{ n.title }}</td>
+                            <td><span class="badge {% if n.status == 'published' %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{{ n.get_status_display }}</span></td>
+                            <td><small class="text-muted">{{ n.datetime|date:"d M Y" }}</small></td>
+                            <td class="text-end">
+                                <a href="{% url 'dashboard_newsletter_edit' n.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form method="post" action="{% url 'dashboard_newsletter_delete' n.pk %}" class="d-inline" onsubmit="return confirm('Delete article?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No newsletter articles yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Email Subscribers ({{ subscribers.count }})</h6>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for s in subscribers %}
+                <div class="list-group-item d-flex justify-content-between align-items-center small">
+                    <span>{{ s.email }}</span>
+                    <small class="text-muted">{{ s.subscribed_at|date:"d M" }}</small>
+                </div>
+                {% empty %}
+                <div class="p-3 text-center text-muted small">No subscribers yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

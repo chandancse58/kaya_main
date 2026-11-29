@@ -1,0 +1,25 @@
+{% extends "dashboard/base_admin.html" %}
+{% block extra_head %}{{ form.media }}{% endblock %}
+{% block title %}{% if newsletter %}Edit Article{% else %}New Article{% endif %}{% endblock %}
+{% block page_title %}{% if newsletter %}Edit Newsletter{% else %}New Newsletter Article{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card-panel p-4" style="max-width: 780px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8"><label class="form-label small fw-semibold">Title*</label>{{ form.title }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Status</label>{{ form.status }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Slug</label>{{ form.slug }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Short Description*</label>{{ form.short_description }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Full Article Content*</label>{{ form.textbox }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Image</label>{{ form.image }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Video</label>{{ form.video }}</div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-kaya">Save Article</button>
+            <a href="{% url 'dashboard_newsletters' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

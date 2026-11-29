@@ -1,0 +1,85 @@
+{% with active_v=product.default_active_variant active_variants=product.variants.all %}
+<div class="kaya-product-card js-product-card"
+     data-product-url="{% url 'product_detail' product.slug %}"
+     data-fallback-img="{% if product.product_image %}{{ product.product_image.url }}{% endif %}">
+    <div class="kaya-card-media">
+        <a href="{% url 'product_detail' product.slug %}{% if active_v %}?variant={{ active_v.id }}{% endif %}" class="js-card-link">
+            {% if active_v and active_v.primary_image_url %}
+                <img src="{{ active_v.primary_image_url }}" alt="{{ product.name }}" class="js-card-main-img">
+            {% elif product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.name }}" class="js-card-main-img">
+            {% endif %}
+        </a>
+        <span class="badge position-absolute top-0 start-0 m-2 px-2 py-1 js-card-oos-badge {% if not product.is_out_of_stock %}d-none{% endif %}" style="z-index:2; background-color:var(--kaya-brand); color:#fff;">
+            Out of Stock
+        </span>
+        <button type="button"
+                class="kaya-wishlist-btn js-wishlist-toggle {% if product.id in wishlist_product_ids %}active{% endif %}"
+                data-url="{% url 'toggle_wishlist' product.slug %}"
+                title="Save to Wishlist">
+            <i class="bi {% if product.id in wishlist_product_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+        </button>
+    </div>
+    <div class="kaya-card-body">
+        <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+            <small class="text-muted text-truncate">{{ product.category.name }}</small>
+            <small class="text-muted text-truncate js-card-sku" style="font-size:0.72rem;">
+                SKU: {{ active_v.sku|default:product.productcode }}
+            </small>
+        </div>
+
+        <a href="{% url 'product_detail' product.slug %}{% if active_v %}?variant={{ active_v.id }}{% endif %}" class="kaya-card-title js-card-link">
+            {{ product.name }}
+        </a>
+
+        {% if active_variants %}
+        <div class="d-flex flex-wrap align-items-center gap-1 my-2 js-card-variants">
+            {% for v in active_variants %}
+            <button type="button"
+                    class="kaya-card-swatch js-card-variant-swatch {% if active_v and v.id == active_v.id %}active{% endif %} {% if v.quantity <= 0 %}oos{% endif %}"
+                    data-variant-id="{{ v.id }}"
+                    data-variant-sku="{{ v.sku }}"
+                    data-variant-color="{{ v.color|default:v.sku }}"
+                    data-variant-size="{{ v.size|default:'' }}"
+                    data-variant-qty="{{ v.quantity|default:0 }}"
+                    data-variant-img="{{ v.primary_image_url }}"
+                    title="{{ v.color|default:v.sku }}{% if v.size %} ({{ v.size }}){% endif %} • SKU: {{ v.sku }}{% if v.quantity <= 0 %} • Out of Stock{% endif %}">
+                {% if v.color %}
+                <span class="kaya-swatch-dot js-color-dot" data-color="{{ v.color|lower }}"></span>
+                {% endif %}
+                <span>{{ v.color|default:v.sku|truncatechars:12 }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="mt-auto pt-2 d-flex align-items-center justify-content-between">
+            <div>
+                <span class="fw-bold fs-6" style="color:var(--kaya-brand);">₹{{ product.dist_price }}</span>
+                {% if product.mrp_price %}
+                <small class="text-muted text-decoration-line-through ms-1">₹{{ product.mrp_price }}</small>
+                {% endif %}
+            </div>
+            <button type="button"
+                    class="btn btn-sm btn-outline-kaya rounded-pill js-quick-view"
+                    data-url="{% url 'product_quick_view' product.slug %}"
+                    title="Quick View">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
+
+        <button type="button"
+                class="btn btn-sm w-100 rounded-pill mt-3 js-add-to-cart {% if product.is_out_of_stock %}btn-secondary{% else %}btn-kaya{% endif %}"
+                data-url="{% url 'add_to_cart' product.slug %}"
+                data-variant-id="{{ active_v.id|default:'' }}"
+                data-quantity="1"
+                {% if product.is_out_of_stock %}disabled{% endif %}>
+            {% if product.is_out_of_stock %}
+                Out of Stock
+            {% else %}
+                <i class="bi bi-bag-plus me-1"></i> Add to Cart
+            {% endif %}
+        </button>
+    </div>
+</div>
+{% endwith %}

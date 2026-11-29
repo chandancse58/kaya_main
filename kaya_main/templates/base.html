@@ -1,0 +1,513 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "includes/favicon_links.html" %}
+    <title>{% block title %}{{ site_setting.site_title|default:"Kaya Fashion" }} — Handcrafted Sarees &amp; Ethnic Wear{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="{% static 'css/themify-icons.css' %}" rel="stylesheet">
+    <link href="{% static 'css/font-awesome.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/flaticon.css' %}" rel="stylesheet">
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/animate.css' %}" rel="stylesheet">
+    <link href="{% static 'css/owl.carousel.css' %}" rel="stylesheet">
+    <link href="{% static 'css/slick.css' %}" rel="stylesheet">
+    <link href="{% static 'css/slick-theme.css' %}" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+
+    <style>
+        :root {
+            --kaya-brand: #7d2248;
+            --kaya-brand-dark: #5e1634;
+            --kaya-brand-light: #fbf1f5;
+            --kaya-gold: #c99a49;
+            --kaya-ink: #1f1a1c;
+            --kaya-muted: #6c6367;
+            --kaya-cream: #fcf9f7;
+            --kaya-border: #ece4e6;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--kaya-ink);
+            background-color: #ffffff;
+        }
+        h1, h2, .kaya-serif {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        .announcement-bar {
+            background: #1f1a1c;
+            color: #f8eff1;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            padding: 7px 12px;
+            text-align: center;
+        }
+        .announcement-bar strong { color: #f2c572; }
+        .kaya-navbar {
+            background: #fff;
+            border-bottom: 1px solid var(--kaya-border);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            box-shadow: 0 4px 18px rgba(31, 26, 28, 0.04);
+        }
+        .kaya-brand-logo {
+            height: 60px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+            image-rendering: -webkit-optimize-contrast;
+        }
+        @media (max-width: 991px) {
+            .kaya-brand-logo { height: 48px; }
+        }
+        .kaya-nav-link {
+            color: var(--kaya-ink);
+            font-weight: 600;
+            font-size: 14.5px;
+            letter-spacing: 0.2px;
+            padding: 8px 14px;
+            text-decoration: none;
+            position: relative;
+            transition: color 0.15s ease;
+            white-space: nowrap;
+        }
+        .kaya-nav-link:hover, .kaya-nav-link.active {
+            color: var(--kaya-brand);
+        }
+        .kaya-nav-link.active::after {
+            content: "";
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 2px;
+            height: 2px;
+            background: var(--kaya-brand);
+            border-radius: 2px;
+        }
+        .kaya-search-box {
+            position: relative;
+            width: 225px;
+        }
+        .kaya-search-input {
+            height: 40px;
+            padding: 0 38px 0 16px;
+            font-size: 13.5px;
+            background: #f8f5f6;
+            border: 1px solid #e8e0e2;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+        }
+        .kaya-search-input:focus {
+            background: #fff;
+            border-color: var(--kaya-brand);
+            box-shadow: 0 0 0 3px rgba(158, 35, 67, 0.1);
+        }
+        .kaya-search-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 0;
+            background: transparent;
+            color: var(--kaya-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .kaya-search-btn:hover { color: var(--kaya-brand); }
+        .kaya-icon-btn {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--kaya-border);
+            background: #fff;
+            color: var(--kaya-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .kaya-icon-btn:hover {
+            border-color: var(--kaya-brand);
+            color: var(--kaya-brand);
+            background: var(--kaya-brand-light);
+        }
+        .kaya-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: var(--kaya-brand);
+            color: #fff;
+            border: 2px solid #fff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .kaya-auth-btn {
+            height: 40px;
+            padding: 0 18px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-kaya {
+            background-color: var(--kaya-brand);
+            border-color: var(--kaya-brand);
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn-kaya:hover {
+            background-color: var(--kaya-brand-dark);
+            border-color: var(--kaya-brand-dark);
+            color: #fff;
+        }
+        .btn-outline-kaya {
+            color: var(--kaya-brand);
+            border-color: var(--kaya-brand);
+            font-weight: 600;
+        }
+        .btn-outline-kaya:hover {
+            background-color: var(--kaya-brand);
+            color: #fff;
+        }
+        .kaya-product-card {
+            background: #fff;
+            border: 1px solid var(--kaya-border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .kaya-product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 32px rgba(31, 26, 28, 0.08);
+        }
+        .kaya-card-media {
+            position: relative;
+            aspect-ratio: 3 / 4;
+            overflow: hidden;
+            background: var(--kaya-cream);
+        }
+        .kaya-card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .kaya-product-card:hover .kaya-card-media img {
+            transform: scale(1.04);
+        }
+        .kaya-wishlist-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 0;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--kaya-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 2;
+        }
+        .kaya-wishlist-btn.active, .kaya-wishlist-btn:hover {
+            color: var(--kaya-brand);
+            transform: scale(1.08);
+        }
+        .kaya-card-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .kaya-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--kaya-ink);
+            text-decoration: none;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .kaya-card-title:hover { color: var(--kaya-brand); }
+        .kaya-card-swatch {
+            border: 1px solid #dfd4d7;
+            background: #fff;
+            color: var(--kaya-ink);
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .kaya-card-swatch:hover {
+            border-color: var(--kaya-brand);
+            background: var(--kaya-brand-light);
+            color: var(--kaya-brand);
+        }
+        .kaya-card-swatch.active,
+        .kaya-card-swatch.active:hover,
+        .kaya-card-swatch.active:focus {
+            border-color: var(--kaya-brand) !important;
+            background-color: var(--kaya-brand) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(125, 34, 72, 0.25);
+        }
+        .kaya-card-swatch.active .kaya-swatch-dot {
+            border-color: #ffffff !important;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+        }
+        .form-check-input:checked {
+            background-color: var(--kaya-brand);
+            border-color: var(--kaya-brand);
+        }
+        .page-item.active .page-link {
+            background-color: var(--kaya-brand);
+            border-color: var(--kaya-brand);
+            color: #ffffff;
+        }
+        .page-link {
+            color: var(--kaya-brand);
+        }
+        .kaya-card-swatch.oos {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+        .kaya-swatch-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1f1a1c;
+            color: #fff;
+            padding: 13px 20px;
+            border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.25s ease;
+            max-width: 360px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .toast-notification.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .toast-notification.success { background: #146c43; }
+        .toast-notification.error { background: #b02a37; }
+        .kaya-page-banner {
+            background: linear-gradient(120deg, #fdf2f4 0%, #f8ece6 100%);
+            padding: 36px 0;
+            border-bottom: 1px solid var(--kaya-border);
+        }
+        .kaya-page-banner h1, .kaya-page-banner h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--kaya-ink);
+        }
+        .kaya-breadcrumb {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--kaya-muted);
+        }
+        .kaya-breadcrumb a { color: var(--kaya-brand); text-decoration: none; font-weight: 500; }
+
+        /* Editorial Collection Showcase Cards */
+        .kaya-collection-card {
+            position: relative;
+            display: block;
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 3 / 4;
+            background: var(--kaya-cream);
+            border: 1px solid var(--kaya-border);
+            box-shadow: 0 10px 26px rgba(31, 26, 28, 0.07);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+        }
+        .kaya-collection-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(31, 26, 28, 0.14);
+        }
+        .kaya-collection-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            display: block;
+        }
+        .kaya-collection-card:hover img {
+            transform: scale(1.06);
+        }
+        .kaya-collection-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(20, 12, 15, 0) 40%, rgba(20, 12, 15, 0.55) 74%, rgba(20, 12, 15, 0.88) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 24px 22px;
+            color: #fff;
+        }
+        .kaya-collection-pill {
+            display: inline-flex;
+            align-items: center;
+            align-self: flex-start;
+            gap: 6px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #f6d594;
+            margin-bottom: 4px;
+        }
+        .kaya-collection-name {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #fff;
+            margin: 0 0 8px;
+        }
+        .kaya-collection-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            transition: gap 0.2s ease, color 0.2s ease;
+        }
+        .kaya-collection-card:hover .kaya-collection-cta {
+            gap: 10px;
+            color: #f6d594;
+        }
+        @media (max-width: 575.98px) {
+            .kaya-collection-overlay { padding: 16px 14px; }
+            .kaya-collection-name { font-size: 1.35rem; margin-bottom: 4px; }
+            .kaya-collection-cta { font-size: 12px; }
+        }
+
+        /* Product Detail Gallery & Zoom */
+        .vertical-container { display: flex; flex-direction: column; gap: 10px; }
+        .image-item {
+            display: block; width: 100%; padding: 3px;
+            border: 1px solid var(--kaya-border); border-radius: 8px;
+            background: #fff; cursor: pointer; opacity: 0.72; transition: all 0.2s;
+        }
+        .image-item[hidden] { display: none !important; }
+        .image-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 5px; display: block; }
+        .image-item.active { border: 2px solid var(--kaya-brand); opacity: 1; }
+        .product-main-image {
+            position: relative; overflow: hidden; width: 100%;
+            border-radius: 14px; border: 1px solid var(--kaya-border); background: var(--kaya-cream);
+            cursor: crosshair;
+        }
+        #main-product-image {
+            display: block; width: 100%; max-height: 620px; object-fit: contain;
+            transition: transform 0.15s ease-out;
+        }
+        .product-main-image.zoom-active #main-product-image { transform: scale(2.2); transition: none; }
+    </style>
+    {% block extra_css %}{% endblock %}
+    {% if site_setting.google_tag_head_script %}{{ site_setting.google_tag_head_script|safe }}{% endif %}
+</head>
+<body>
+    {% if site_setting.google_tag_body_script %}{{ site_setting.google_tag_body_script|safe }}{% endif %}
+    {% include 'includes/header.html' %}
+
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show auto-dismiss-alert shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Quick View Modal -->
+    <div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 overflow-hidden">
+                <div class="modal-body p-0" id="quickViewBody">
+                    <div class="p-5 text-center text-muted">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-notification" class="toast-notification" role="status" aria-live="polite">
+        <span id="toast-message"></span>
+    </div>
+
+    {% include 'includes/footer.html' %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "dashboard/base_admin.html" %}
+{% block extra_head %}{{ form.media }}{% endblock %}
+{% block title %}{% if subcategory %}Edit Subcategory{% else %}Add Subcategory{% endif %}{% endblock %}
+{% block page_title %}{% if subcategory %}Edit Subcategory{% else %}Add Subcategory{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card-panel p-4" style="max-width: 760px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label small fw-semibold">Parent Category*</label>{{ form.category }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Name*</label>{{ form.name }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Display Title*</label>{{ form.title }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Slug</label>{{ form.slug }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Thumbnail Image*</label>{{ form.thumbnail_image }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Cover Image</label>{{ form.cover_image }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Description</label>{{ form.description }}</div>
+            <div class="col-12"><div class="form-check form-switch">{{ form.is_active }} <label class="form-check-label small fw-semibold">Active on Storefront (is_active)</label></div></div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-kaya">Save Subcategory</button>
+            <a href="{% url 'dashboard_categories' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

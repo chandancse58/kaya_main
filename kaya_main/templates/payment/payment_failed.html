@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Payment Not Completed | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="mx-auto card border rounded-4 p-5 text-center shadow-sm" style="max-width:560px;">
+            <i class="bi bi-x-circle-fill text-danger fs-1 mb-3"></i>
+            <h2 class="fw-bold text-danger mb-2">Payment Not Completed</h2>
+            <p class="text-muted mb-3">Your payment could not be completed at this moment.</p>
+            {% if order %}
+            <div class="bg-light rounded-3 p-3 small mb-3">
+                <div><strong>Order Number:</strong> {{ order.order_number }}</div>
+                <div><strong>Amount:</strong> ₹{{ order.total_amount|floatformat:2 }}</div>
+            </div>
+            {% endif %}
+            <p class="small text-muted mb-4">If an amount was debited, it will be automatically verified or refunded by your bank within 5–7 business days.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'checkout' %}" class="btn btn-kaya rounded-pill px-4">Retry Payment</a>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

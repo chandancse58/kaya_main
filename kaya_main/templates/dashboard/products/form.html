@@ -1,0 +1,523 @@
+{% extends "dashboard/base_admin.html" %}
+{% block extra_head %}{{ form.media }}{% endblock %}
+{% block title %}{% if is_edit %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+{% block page_title %}{% if is_edit %}Edit Product{% else %}Create New Product{% endif %}{% endblock %}
+{% block page_subtitle %}Configure details, pricing, variants &amp; gallery images{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.errors or formset.errors or formset.non_form_errors %}
+    <div class="alert alert-danger border-0 shadow-sm mb-4 small">
+        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle me-1"></i>Please fix the errors below:</div>
+        {{ form.non_field_errors }}
+        {{ formset.non_form_errors }}
+        {% for field in form %}
+            {% if field.errors %}<div><strong>{{ field.label }}:</strong> {{ field.errors|striptags }}</div>{% endif %}
+        {% endfor %}
+        {% for vf in formset %}
+            {% if vf.errors %}
+            <div><strong>Variant #{{ forloop.counter }}:</strong>
+                {% for k, errs in vf.errors.items %}{{ k }}: {{ errs|striptags }} {% endfor %}
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-panel p-4 mb-4">
+                <h6 class="fw-semibold mb-3">Basic Information</h6>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold">Product Name*</label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Product Code*</label>
+                        {{ form.productcode }}
+                        {{ form.productcode.errors }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">URL Slug</label>
+                        {{ form.slug }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Category*</label>
+                        {{ form.category }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Subcategory</label>
+                        {{ form.subcategory }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Description*</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Key Features</label>
+                        {{ form.key_features }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-panel p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h6 class="fw-semibold mb-0">
+                            Variants (Color / Size / SKU / Stock)
+                            <span class="badge bg-light text-dark border ms-1" id="variantCountBadge">{{ formset|length }}</span>
+                        </h6>
+                        <small class="text-muted">Add multiple colors or sizes and manage inventory per SKU.</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="autoFillSkuBtn" title="Generate SKUs for blank rows from Product Code, Color & Size">
+                            <i class="bi bi-magic me-1"></i>Auto SKU
+                        </button>
+                        <button type="button" class="btn btn-sm btn-kaya" id="addVariantRowBtn">
+                            <i class="bi bi-plus-lg me-1"></i>Add Variant
+                        </button>
+                    </div>
+                </div>
+                {{ formset.management_form }}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" id="variantsTable">
+                        <thead>
+                            <tr>
+                                <th>SKU*</th>
+                                <th>Size</th>
+                                <th>Color</th>
+                                <th style="width:95px;">Stock Qty</th>
+                                <th style="min-width:190px;">Variant Images</th>
+                                <th class="text-center" style="width:65px;">Active</th>
+                                <th class="text-end" style="width:75px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="variantsTbody">
+                            {% for vf in formset %}
+                            <tr class="variant-row" data-existing="{% if vf.instance.pk %}1{% else %}0{% endif %}">
+                                {{ vf.id }}
+                                <td>
+                                    {{ vf.sku }}
+                                    {% if vf.sku.errors %}<div class="text-danger small mt-1">{{ vf.sku.errors|striptags }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    {{ vf.size }}
+                                    {% if vf.size.errors %}<div class="text-danger small mt-1">{{ vf.size.errors|striptags }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    {{ vf.color }}
+                                    {% if vf.color.errors %}<div class="text-danger small mt-1">{{ vf.color.errors|striptags }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    {{ vf.quantity }}
+                                    {% if vf.quantity.errors %}<div class="text-danger small mt-1">{{ vf.quantity.errors|striptags }}</div>{% endif %}
+                                </td>
+                                <td>
+                                    {% if vf.instance.pk and vf.instance.variant_images.all %}
+                                    <div class="d-flex flex-wrap gap-1 mb-1">
+                                        {% for vimg in vf.instance.variant_images.all|slice:":4" %}
+                                        <img src="{{ vimg.image.url }}" class="rounded border {% if vimg.is_primary %}border-danger{% endif %}" style="width:28px;height:28px;object-fit:cover;" title="{% if vimg.is_primary %}Default {% endif %}{{ vf.instance.color|default:vf.instance.sku }}">
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    <input type="file" name="variant_row_files_{{ forloop.counter0 }}" class="form-control form-control-sm" multiple accept="image/*" title="Upload images for this variant">
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-inline-flex justify-content-center m-0">
+                                        {{ vf.is_active }}
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <span class="d-none variant-delete-box">{{ vf.DELETE }}</span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-variant-btn" title="{% if vf.instance.pk %}Mark variant for deletion{% else %}Remove row{% endif %}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <template id="emptyVariantRowTemplate">
+                    <tr class="variant-row" data-existing="0">
+                        {{ formset.empty_form.id }}
+                        <td>{{ formset.empty_form.sku }}</td>
+                        <td>{{ formset.empty_form.size }}</td>
+                        <td>{{ formset.empty_form.color }}</td>
+                        <td>{{ formset.empty_form.quantity }}</td>
+                        <td>
+                            <input type="file" name="variant_row_files___prefix__" class="form-control form-control-sm" multiple accept="image/*" title="Upload images for this variant">
+                        </td>
+                        <td class="text-center">
+                            <div class="form-check form-switch d-inline-flex justify-content-center m-0">
+                                {{ formset.empty_form.is_active }}
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <span class="d-none variant-delete-box">{{ formset.empty_form.DELETE }}</span>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-variant-btn" title="Remove row">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </template>
+            </div>
+
+            <div class="card-panel p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h6 class="fw-semibold mb-0">Gallery Images by Color Variant</h6>
+                        <small class="text-muted">Upload photos per color variant and choose each color's default display image.</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-kaya" id="addImageBatchBtn">
+                        <i class="bi bi-images me-1"></i>Add Color Upload
+                    </button>
+                </div>
+
+                <div id="imageUploadBatches" class="d-flex flex-column gap-2 mb-3">
+                    <div class="border rounded-3 p-3 bg-light upload-batch-row" data-batch-idx="0">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1">Color Variant</label>
+                                <select name="upload_batch_target_0" class="form-select form-select-sm js-batch-variant-select">
+                                    <option value="">All Colors (Shared)</option>
+                                    {% for pv in product_variants %}
+                                    <option value="variant:{{ pv.pk }}">{{ pv.color|default:pv.sku }} ({{ pv.sku }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold mb-1">Select Images</label>
+                                <input type="file" name="upload_batch_files_0" class="form-control form-control-sm" multiple accept="image/*">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold mb-1 d-none d-md-block">&nbsp;</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="upload_batch_default_0" id="batchDefault_0" checked>
+                                    <label class="form-check-label small" for="batchDefault_0">Set 1st as Default</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <template id="emptyImageBatchTemplate">
+                    <div class="border rounded-3 p-3 bg-light upload-batch-row" data-batch-idx="__bidx__">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold mb-1">Color Variant</label>
+                                <select name="upload_batch_target___bidx__" class="form-select form-select-sm js-batch-variant-select">
+                                    <option value="">All Colors (Shared)</option>
+                                    {% for pv in product_variants %}
+                                    <option value="variant:{{ pv.pk }}">{{ pv.color|default:pv.sku }} ({{ pv.sku }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold mb-1">Select Images</label>
+                                <input type="file" name="upload_batch_files___bidx__" class="form-control form-control-sm" multiple accept="image/*">
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end justify-content-between gap-2">
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input" type="checkbox" name="upload_batch_default___bidx__" id="batchDefault___bidx__" checked>
+                                    <label class="form-check-label small" for="batchDefault___bidx__">1st as Default</label>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-batch-btn" title="Remove upload row">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                {% if gallery_images %}
+                <hr class="my-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-semibold">Uploaded Gallery ({{ gallery_images|length }})</span>
+                    <small class="text-muted">Select "Default" radio to pick the main thumbnail for each color.</small>
+                </div>
+                <div class="row g-3">
+                    {% for img in gallery_images %}
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="border rounded-3 p-2 bg-white h-100 d-flex flex-column justify-content-between gap-2 {% if img.is_primary %}border-danger{% endif %}">
+                            <div class="position-relative text-center bg-light rounded overflow-hidden">
+                                <img src="{{ img.image.url }}" class="img-fluid" style="height:110px;width:100%;object-fit:cover;">
+                                {% if img.is_primary %}
+                                <span class="badge position-absolute top-0 start-0 m-1" style="background:var(--kaya-brand);font-size:0.65rem;">Default</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <select name="image_variant_{{ img.pk }}" class="form-select form-select-sm mb-1 js-existing-img-variant" data-img-id="{{ img.pk }}" title="Assign variant color">
+                                    <option value="">All Colors (Shared)</option>
+                                    {% for pv in product_variants %}
+                                    <option value="{{ pv.pk }}" {% if img.variant_id == pv.pk %}selected{% endif %}>{{ pv.color|default:pv.sku }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="d-flex justify-content-between align-items-center gap-1 mt-1">
+                                    <label class="form-check d-inline-flex align-items-center gap-1 mb-0 small" style="cursor:pointer;">
+                                        <input type="radio"
+                                               class="form-check-input mt-0 js-existing-default-radio"
+                                               name="default_image_for_{{ img.variant_id|default:'shared' }}"
+                                               value="{{ img.pk }}"
+                                               {% if img.is_primary %}checked{% endif %}>
+                                        <span class="fw-semibold" style="font-size:0.75rem;">Default</span>
+                                    </label>
+                                    <input type="number" name="image_sort_{{ img.pk }}" value="{{ img.sort_order }}" class="form-control form-control-sm text-center" style="width:54px;" title="Sort order">
+                                </div>
+                                <div class="form-check form-switch mt-1 small">
+                                    <input type="hidden" name="image_active_present_{{ img.pk }}" value="1">
+                                    <input class="form-check-input" type="checkbox" name="image_active_{{ img.pk }}" id="imgActive_{{ img.pk }}" {% if img.is_active %}checked{% endif %}>
+                                    <label class="form-check-label" for="imgActive_{{ img.pk }}" style="font-size:0.75rem;">Active</label>
+                                </div>
+                            </div>
+                            <button type="submit" formaction="{% url 'dashboard_product_image_delete' img.pk %}" formmethod="post" class="btn btn-xs btn-outline-danger w-100 py-1 small" onclick="return confirm('Remove image?')">Remove</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-panel p-4 mb-4">
+                <h6 class="fw-semibold mb-3">Pricing &amp; Status</h6>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Selling Price (₹)*</label>
+                    {{ form.dist_price }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">MRP Price (₹)</label>
+                    {{ form.mrp_price }}
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Quantity Label*</label>
+                        {{ form.quantity }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Min Order Qty</label>
+                        {{ form.minimum }}
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Status</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Sort Order</label>
+                        {{ form.sort_order }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Rating (0-5)</label>
+                    {{ form.rating }}
+                </div>
+                <div class="form-check mb-2">{{ form.is_new_product }} <label class="form-check-label small">New Arrival</label></div>
+                <div class="form-check mb-2">{{ form.is_popular }} <label class="form-check-label small">Best Seller</label></div>
+                <div class="form-check mb-2">{{ form.is_featured }} <label class="form-check-label small">Featured</label></div>
+                <div class="form-check mb-2">{{ form.is_stock }} <label class="form-check-label small">In Stock</label></div>
+                <div class="form-check form-switch pt-2 border-top">{{ form.is_active }} <label class="form-check-label small fw-semibold">Active on Storefront (is_active)</label></div>
+            </div>
+
+            <div class="card-panel p-4 mb-4">
+                <h6 class="fw-semibold mb-3">Primary Product Image</h6>
+                {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" class="img-fluid rounded border mb-2" style="max-height:180px;">
+                {% endif %}
+                {{ form.product_image }}
+            </div>
+
+            <div class="card-panel p-4 mb-4">
+                <h6 class="fw-semibold mb-3">SEO &amp; Dimensions</h6>
+                <div class="mb-2"><label class="form-label small">SEO Title</label>{{ form.seo_title }}</div>
+                <div class="mb-2"><label class="form-label small">Meta Description</label>{{ form.meta_description }}</div>
+                <div class="mb-3"><label class="form-label small">Meta Keywords</label>{{ form.meta_keywords }}</div>
+                <div class="row g-2">
+                    <div class="col-6"><label class="form-label small">Weight</label>{{ form.weight }}</div>
+                    <div class="col-6"><label class="form-label small">Length</label>{{ form.length }}</div>
+                    <div class="col-6"><label class="form-label small">Width</label>{{ form.width }}</div>
+                    <div class="col-6"><label class="form-label small">Height</label>{{ form.height }}</div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" name="save_action" value="save" class="btn btn-kaya py-2 fw-semibold">Save Product</button>
+                <button type="submit" name="save_action" value="continue" class="btn btn-outline-dark py-2 fw-semibold">Save &amp; Continue Editing</button>
+                <a href="{% url 'dashboard_products' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const prefix = '{{ formset.prefix }}';
+    const totalFormsInput = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+    const tbody = document.getElementById('variantsTbody');
+    const template = document.getElementById('emptyVariantRowTemplate');
+    const addBtn = document.getElementById('addVariantRowBtn');
+    const autoSkuBtn = document.getElementById('autoFillSkuBtn');
+    const countBadge = document.getElementById('variantCountBadge');
+
+    function updateVisibleCount() {
+        if (!tbody || !countBadge) return;
+        const visible = Array.from(tbody.querySelectorAll('tr.variant-row')).filter(
+            (r) => r.style.display !== 'none' && !r.classList.contains('table-danger')
+        ).length;
+        countBadge.textContent = visible;
+    }
+
+    function bindRowEvents(row) {
+        const btn = row.querySelector('.remove-variant-btn');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            const isExisting = row.getAttribute('data-existing') === '1';
+            const delCheckbox = row.querySelector('.variant-delete-box input[type="checkbox"]');
+            if (isExisting && delCheckbox) {
+                delCheckbox.checked = !delCheckbox.checked;
+                row.classList.toggle('table-danger', delCheckbox.checked);
+                row.classList.toggle('opacity-50', delCheckbox.checked);
+                btn.innerHTML = delCheckbox.checked
+                    ? '<i class="bi bi-arrow-counterclockwise"></i>'
+                    : '<i class="bi bi-trash"></i>';
+                btn.title = delCheckbox.checked ? 'Undo deletion' : 'Mark variant for deletion';
+            } else {
+                // Unsaved / extra row: clear fields & mark DELETE so formset indices remain contiguous
+                row.querySelectorAll('input[type="text"], input[type="number"]').forEach((inp) => {
+                    inp.value = inp.type === 'number' ? '0' : '';
+                });
+                if (delCheckbox) delCheckbox.checked = true;
+                row.style.display = 'none';
+            }
+            updateVisibleCount();
+        });
+    }
+
+    if (tbody) {
+        tbody.querySelectorAll('tr.variant-row').forEach(bindRowEvents);
+    }
+
+    if (addBtn && template && tbody && totalFormsInput) {
+        addBtn.addEventListener('click', function () {
+            const idx = parseInt(totalFormsInput.value || '0', 10);
+            const html = template.innerHTML.replace(/__prefix__/g, String(idx));
+            const wrapper = document.createElement('tbody');
+            wrapper.innerHTML = html.trim();
+            const newRow = wrapper.firstElementChild;
+            if (newRow) {
+                tbody.appendChild(newRow);
+                totalFormsInput.value = String(idx + 1);
+                bindRowEvents(newRow);
+                const skuInput = newRow.querySelector('input[name$="-sku"]');
+                if (skuInput) skuInput.focus();
+                updateVisibleCount();
+            }
+        });
+    }
+
+    if (autoSkuBtn && tbody) {
+        autoSkuBtn.addEventListener('click', function () {
+            const prodCodeInput = document.getElementById('id_productcode');
+            const base = (prodCodeInput ? prodCodeInput.value : 'KAYA').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'KAYA';
+            let seq = 1;
+            tbody.querySelectorAll('tr.variant-row').forEach((row) => {
+                if (row.style.display === 'none') return;
+                const skuInp = row.querySelector('input[name$="-sku"]');
+                const colorInp = row.querySelector('input[name$="-color"]');
+                const sizeInp = row.querySelector('input[name$="-size"]');
+                if (skuInp && !skuInp.value.trim()) {
+                    const colorPart = (colorInp ? colorInp.value : '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 4);
+                    const sizePart = (sizeInp ? sizeInp.value : '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 4);
+                    const parts = [base, colorPart, sizePart].filter(Boolean);
+                    if (parts.length === 1) parts.push(String(seq).padStart(2, '0'));
+                    skuInp.value = parts.join('-');
+                }
+                seq += 1;
+            });
+        });
+    }
+
+    updateVisibleCount();
+
+    // Sync color variant upload dropdowns with both saved and newly added variant rows
+    const batchContainer = document.getElementById('imageUploadBatches');
+    const batchTemplate = document.getElementById('emptyImageBatchTemplate');
+    const addBatchBtn = document.getElementById('addImageBatchBtn');
+    let nextBatchIdx = 1;
+
+    function syncBatchVariantOptions() {
+        if (!tbody || !batchContainer) return;
+        const dynamicOptions = [];
+        tbody.querySelectorAll('tr.variant-row').forEach((row, idx) => {
+            if (row.style.display === 'none' || row.classList.contains('table-danger')) return;
+            const idInput = row.querySelector('input[name$="-id"]');
+            const skuInp = row.querySelector('input[name$="-sku"]');
+            const colorInp = row.querySelector('input[name$="-color"]');
+            const vid = idInput ? idInput.value.trim() : '';
+            const labelText = ((colorInp ? colorInp.value.trim() : '') || (skuInp ? skuInp.value.trim() : '') || ('Variant #' + (idx + 1)));
+            const skuText = skuInp && skuInp.value.trim() ? ' (' + skuInp.value.trim() + ')' : '';
+            if (vid) {
+                dynamicOptions.push({ value: 'variant:' + vid, text: labelText + skuText });
+            } else {
+                dynamicOptions.push({ value: 'row:' + idx, text: 'New: ' + labelText + skuText });
+            }
+        });
+
+        batchContainer.querySelectorAll('.js-batch-variant-select').forEach((sel) => {
+            const currentVal = sel.value;
+            sel.innerHTML = '<option value="">All Colors (Shared)</option>';
+            dynamicOptions.forEach((opt) => {
+                const o = document.createElement('option');
+                o.value = opt.value;
+                o.textContent = opt.text;
+                if (opt.value === currentVal) o.selected = true;
+                sel.appendChild(o);
+            });
+        });
+    }
+
+    if (tbody) {
+        tbody.addEventListener('input', syncBatchVariantOptions);
+        tbody.addEventListener('click', () => setTimeout(syncBatchVariantOptions, 20));
+    }
+    if (addBtn) {
+        addBtn.addEventListener('click', () => setTimeout(syncBatchVariantOptions, 20));
+    }
+    if (addBatchBtn && batchTemplate && batchContainer) {
+        addBatchBtn.addEventListener('click', function () {
+            const html = batchTemplate.innerHTML.replace(/__bidx__/g, String(nextBatchIdx));
+            nextBatchIdx += 1;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = html.trim();
+            const row = wrap.firstElementChild;
+            if (row) {
+                batchContainer.appendChild(row);
+                const remBtn = row.querySelector('.remove-batch-btn');
+                if (remBtn) remBtn.addEventListener('click', () => row.remove());
+                syncBatchVariantOptions();
+            }
+        });
+    }
+
+    // Keep Default radio button group synced with the image's selected Color Variant
+    document.querySelectorAll('.js-existing-img-variant').forEach((sel) => {
+        sel.addEventListener('change', function () {
+            const card = this.closest('.border');
+            const radio = card ? card.querySelector('.js-existing-default-radio') : null;
+            if (radio) {
+                radio.name = 'default_image_for_' + (this.value || 'shared');
+            }
+        });
+    });
+
+    syncBatchVariantOptions();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mobile OTP Login | Kaya Fashion{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kaya-otp-digit:focus {
+        border-color: var(--kaya-brand) !important;
+        box-shadow: 0 0 0 0.2rem rgba(158, 35, 67, 0.18) !important;
+        background-color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-5" style="min-height:80vh; background:linear-gradient(135deg, #fdf2f4 0%, #fcf8f5 100%); display:flex; align-items:center;">
+    <div class="container">
+        <div class="mx-auto bg-white rounded-4 shadow-sm border p-4 p-md-5" style="max-width:460px;">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width:58px;height:58px;background:var(--kaya-brand-light);color:var(--kaya-brand);">
+                    <i class="bi bi-phone fs-3"></i>
+                </div>
+                <h2 class="fw-bold mb-1">
+                    {% if otp_stage == 'verify' %}Verify Mobile OTP{% else %}Login or Sign Up{% endif %}
+                </h2>
+                <p class="text-muted small mb-0">
+                    {% if otp_stage == 'verify' %}
+                        Enter the 6-digit verification code sent to <strong>+91 {{ otp_mobile }}</strong>
+                    {% else %}
+                        Sign in or create your Kaya Fashion account with your mobile number.
+                    {% endif %}
+                </p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} py-2 px-3 small text-center mb-3">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if otp_stage == 'verify' %}
+                {% if otp_dev_code %}
+                <div class="alert alert-warning py-2 px-3 small text-center mb-3">
+                    <i class="bi bi-info-circle me-1"></i> Dev Mode Test OTP: <strong class="letter-spacing-1">{{ otp_dev_code }}</strong>
+                </div>
+                {% endif %}
+
+                <form method="post" id="verifyOtpForm" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="verify_otp">
+                    <input type="hidden" name="otp" id="combinedOtp">
+
+                    <div class="d-flex justify-content-center gap-2 my-4">
+                        {% for i in "123456" %}
+                        <input type="text"
+                               name="otp_d{{ forloop.counter }}"
+                               class="form-control text-center fw-bold fs-4 kaya-otp-digit"
+                               style="width:48px;height:54px;"
+                               inputmode="numeric"
+                               pattern="[0-9]*"
+                               maxlength="{% if forloop.first %}6{% else %}1{% endif %}"
+                               autocomplete="{% if forloop.first %}one-time-code{% else %}off{% endif %}"
+                               aria-label="OTP digit {{ forloop.counter }}"
+                               required>
+                        {% endfor %}
+                    </div>
+
+                    <p id="otpClientError" class="text-danger small text-center" style="display:none;">
+                        Please enter all 6 digits of your OTP.
+                    </p>
+
+                    <button type="submit" id="verifyOtpBtn" class="btn btn-kaya w-100 rounded-pill py-2 fw-semibold">
+                        Verify &amp; Continue
+                    </button>
+                </form>
+
+                <div class="d-flex gap-2 mt-3">
+                    <form method="post" class="flex-fill">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="resend_otp">
+                        <button type="submit" id="resendBtn" class="btn btn-outline-kaya w-100 rounded-pill btn-sm py-2" disabled>
+                            Resend in <span id="resendTimer">30</span>s
+                        </button>
+                    </form>
+                    <form method="post" class="flex-fill">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="change_mobile">
+                        <button type="submit" class="btn btn-outline-secondary w-100 rounded-pill btn-sm py-2">
+                            Change Number
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <form method="post" id="mobileLoginForm" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="send_otp">
+
+                    <div class="mb-3">
+                        <label for="mobileNumber" class="form-label small fw-semibold">Mobile Number*</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light fw-semibold">+91</span>
+                            <input type="tel"
+                                   id="mobileNumber"
+                                   name="mobile"
+                                   class="form-control"
+                                   placeholder="10-digit mobile number"
+                                   inputmode="numeric"
+                                   autocomplete="tel-national"
+                                   maxlength="10"
+                                   pattern="[6-9][0-9]{9}"
+                                   required>
+                        </div>
+                        <small id="mobileStatusHint" class="text-muted d-block mt-1"></small>
+                        <small id="mobileErrorMsg" class="text-danger d-none mt-1"></small>
+                    </div>
+
+                    <div id="newCustomerFields">
+                        <div class="mb-3">
+                            <label for="signupName" class="form-label small fw-semibold">Full Name</label>
+                            <input type="text" name="full_name" id="signupName" class="form-control" placeholder="Your full name" autocomplete="name">
+                        </div>
+                        <div class="mb-3">
+                            <label for="signupEmail" class="form-label small fw-semibold">Email Address <span id="emailReqStar">*</span></label>
+                            <input type="email" name="email" id="signupEmail" class="form-control" placeholder="you@example.com" autocomplete="email">
+                            <small class="text-muted">Required for new accounts to send order receipts.</small>
+                            <small id="emailErrorMsg" class="text-danger d-none mt-1"></small>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input type="checkbox" class="form-check-input" id="termsCheck" name="terms" autocomplete="off" style="accent-color: var(--kaya-brand); cursor: pointer;" checked required>
+                        <label class="form-check-label small text-muted" for="termsCheck" style="cursor: pointer;">
+                            I agree to Kaya Fashion's Terms of Use and Privacy Policy.
+                        </label>
+                        <small id="termsErrorMsg" class="text-danger d-none mt-1"></small>
+                    </div>
+
+                    <button type="submit" id="continueBtn" class="btn btn-kaya w-100 rounded-pill py-2 fw-semibold">
+                        Send OTP
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top small">
+                    <span class="text-muted">Prefer password login?</span>
+                    <a href="{% url 'login' %}" class="fw-semibold text-decoration-none ms-1" style="color:var(--kaya-brand);">Sign in with Password</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const mobileForm = document.getElementById("mobileLoginForm");
+    if (mobileForm) {
+        const mobile = document.getElementById("mobileNumber");
+        const terms = document.getElementById("termsCheck");
+        const btn = document.getElementById("continueBtn");
+        const newFields = document.getElementById("newCustomerFields");
+        const emailInput = document.getElementById("signupEmail");
+        const hint = document.getElementById("mobileStatusHint");
+        const mobileErr = document.getElementById("mobileErrorMsg");
+        const emailErr = document.getElementById("emailErrorMsg");
+        const termsErr = document.getElementById("termsErrorMsg");
+
+        let isExistingAccount = false;
+        let lastCheckedMobile = "";
+
+        function normalizeMobile(raw) {
+            let digits = (raw || "").replace(/\D/g, "");
+            if (digits.length === 12 && digits.startsWith("91")) {
+                digits = digits.slice(2);
+            } else if (digits.length === 11 && digits.startsWith("0")) {
+                digits = digits.slice(1);
+            }
+            return digits.slice(0, 10);
+        }
+
+        function setError(el, msg) {
+            if (!el) return;
+            if (msg) {
+                el.textContent = msg;
+                el.classList.remove("d-none");
+                el.classList.add("d-block");
+            } else {
+                el.textContent = "";
+                el.classList.add("d-none");
+                el.classList.remove("d-block");
+            }
+        }
+
+        async function checkMobileStatus() {
+            const cleaned = normalizeMobile(mobile.value);
+            if (mobile.value !== cleaned) {
+                mobile.value = cleaned;
+            }
+
+            if (/^[6-9]\d{9}$/.test(cleaned)) {
+                setError(mobileErr, "");
+                if (cleaned === lastCheckedMobile) return;
+                lastCheckedMobile = cleaned;
+                try {
+                    const res = await fetch(`{% url 'check_mobile_status' %}?mobile=${cleaned}`);
+                    const data = await res.json();
+                    isExistingAccount = Boolean(data.exists);
+                    if (data.exists) {
+                        newFields.style.display = "none";
+                        emailInput.required = false;
+                        hint.textContent = "Existing account detected — click Send OTP to sign in.";
+                    } else {
+                        newFields.style.display = "block";
+                        emailInput.required = true;
+                        hint.textContent = "New number — please enter your email to create your account.";
+                    }
+                } catch (e) {}
+            } else {
+                isExistingAccount = false;
+                lastCheckedMobile = "";
+                newFields.style.display = "block";
+                emailInput.required = true;
+                hint.textContent = "";
+            }
+        }
+
+        ["input", "change", "blur"].forEach(evt => {
+            mobile.addEventListener(evt, checkMobileStatus);
+        });
+
+        emailInput.addEventListener("input", () => setError(emailErr, ""));
+        terms.addEventListener("change", () => setError(termsErr, ""));
+
+        mobileForm.addEventListener("submit", function (e) {
+            const cleaned = normalizeMobile(mobile.value);
+            mobile.value = cleaned;
+            let hasError = false;
+
+            if (!/^[6-9]\d{9}$/.test(cleaned)) {
+                setError(mobileErr, "Please enter a valid 10-digit Indian mobile number (starting with 6-9).");
+                mobile.focus();
+                hasError = true;
+            } else {
+                setError(mobileErr, "");
+            }
+
+            if (!isExistingAccount && newFields.style.display !== "none") {
+                const emailVal = emailInput.value.trim();
+                if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+                    setError(emailErr, "Please enter a valid email address.");
+                    if (!hasError) emailInput.focus();
+                    hasError = true;
+                } else {
+                    setError(emailErr, "");
+                }
+            }
+
+            if (!terms.checked) {
+                setError(termsErr, "Please agree to the Terms of Use and Privacy Policy to continue.");
+                if (!hasError) terms.focus();
+                hasError = true;
+            } else {
+                setError(termsErr, "");
+            }
+
+            if (hasError) {
+                e.preventDefault();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Sending OTP...";
+        });
+
+        // Handle browser autofill after initial render
+        checkMobileStatus();
+        setTimeout(checkMobileStatus, 250);
+    }
+
+    const otpForm = document.getElementById("verifyOtpForm");
+    if (otpForm) {
+        const digits = Array.from(otpForm.querySelectorAll(".kaya-otp-digit"));
+        const combined = document.getElementById("combinedOtp");
+        const errorEl = document.getElementById("otpClientError");
+        const verifyBtn = document.getElementById("verifyOtpBtn");
+        let isSubmittingOtp = false;
+
+        function syncOtp() {
+            combined.value = digits.map(i => (i.value || "").replace(/\D/g, "").slice(0, 1)).join("");
+            return combined.value;
+        }
+
+        function submitOtpIfComplete() {
+            const code = syncOtp();
+            if (/^\d{6}$/.test(code) && !isSubmittingOtp) {
+                isSubmittingOtp = true;
+                errorEl.style.display = "none";
+                if (verifyBtn) {
+                    verifyBtn.disabled = true;
+                    verifyBtn.textContent = "Verifying OTP...";
+                }
+                setTimeout(() => otpForm.submit(), 120);
+            }
+        }
+
+        digits.forEach((input, idx) => {
+            input.addEventListener("focus", function () {
+                setTimeout(() => this.select(), 0);
+            });
+
+            input.addEventListener("keydown", function (e) {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+                if (/^[0-9]$/.test(e.key)) {
+                    e.preventDefault();
+                    this.value = e.key;
+                    errorEl.style.display = "none";
+                    if (idx < digits.length - 1) {
+                        digits[idx + 1].focus();
+                    }
+                    submitOtpIfComplete();
+                    return;
+                }
+
+                if (e.key === "Backspace") {
+                    e.preventDefault();
+                    if (this.value) {
+                        this.value = "";
+                    } else if (idx > 0) {
+                        digits[idx - 1].value = "";
+                        digits[idx - 1].focus();
+                    }
+                    syncOtp();
+                } else if (e.key === "ArrowLeft" && idx > 0) {
+                    e.preventDefault();
+                    digits[idx - 1].focus();
+                } else if (e.key === "ArrowRight" && idx < digits.length - 1) {
+                    e.preventDefault();
+                    digits[idx + 1].focus();
+                }
+            });
+
+            input.addEventListener("input", function () {
+                const rawDigits = this.value.replace(/\D/g, "");
+                errorEl.style.display = "none";
+
+                if (rawDigits.length > 1) {
+                    // Handle SMS autofill or multi-char paste
+                    rawDigits.slice(0, 6).split("").forEach((ch, offset) => {
+                        if (digits[idx + offset]) {
+                            digits[idx + offset].value = ch;
+                        }
+                    });
+                    const nextFocus = Math.min(idx + rawDigits.length, digits.length - 1);
+                    digits[nextFocus].focus();
+                } else {
+                    this.value = rawDigits;
+                    if (rawDigits && idx < digits.length - 1) {
+                        digits[idx + 1].focus();
+                    }
+                }
+                submitOtpIfComplete();
+            });
+
+            input.addEventListener("paste", function (e) {
+                const pasted = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+                if (!pasted) return;
+                e.preventDefault();
+                digits.forEach((d, i) => d.value = pasted[i] || "");
+                digits[Math.min(pasted.length, digits.length - 1)].focus();
+                submitOtpIfComplete();
+            });
+        });
+
+        otpForm.addEventListener("submit", function (e) {
+            const code = syncOtp();
+            if (!/^\d{6}$/.test(code)) {
+                e.preventDefault();
+                isSubmittingOtp = false;
+                errorEl.style.display = "block";
+                digits.find(i => !i.value)?.focus();
+                return;
+            }
+            if (verifyBtn) {
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = "Verifying OTP...";
+            }
+        });
+        digits[0]?.focus();
+
+        const resendBtn = document.getElementById("resendBtn");
+        const timerSpan = document.getElementById("resendTimer");
+        let left = 30;
+        const iv = setInterval(() => {
+            left -= 1;
+            if (timerSpan) timerSpan.textContent = left;
+            if (left <= 0) {
+                clearInterval(iv);
+                if (resendBtn) {
+                    resendBtn.disabled = false;
+                    resendBtn.textContent = "Resend OTP";
+                }
+            }
+        }, 1000);
+    }
+});
+</script>
+{% endblock %}

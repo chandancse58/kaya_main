@@ -1,0 +1,72 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Customer Details{% endblock %}
+{% block page_title %}{{ customer_obj.get_full_name|default:customer_obj.username }}{% endblock %}
+{% block page_subtitle %}+91 {{ customer_obj.mobile }} • {{ customer_obj.email }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'dashboard_customers' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back to Customers</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-panel p-4 mb-4">
+            <h6 class="fw-semibold mb-3">Profile Summary</h6>
+            <div class="small mb-2"><strong>Username:</strong> {{ customer_obj.username }}</div>
+            <div class="small mb-2"><strong>Mobile:</strong> +91 {{ customer_obj.mobile }}</div>
+            <div class="small mb-2"><strong>Email:</strong> {{ customer_obj.email }}</div>
+            <div class="small mb-2"><strong>Joined:</strong> {{ customer_obj.date_joined|date:"d M Y" }}</div>
+            <div class="small"><strong>Status:</strong> {% if customer_obj.is_active %}Active{% else %}Inactive{% endif %}</div>
+        </div>
+
+        <div class="card-panel p-4">
+            <h6 class="fw-semibold mb-3">Saved Addresses</h6>
+            {% for addr in addresses %}
+            <div class="border rounded p-2 mb-2 small bg-light">
+                <div>{{ addr.address_line }}</div>
+                <div class="text-muted">{{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</div>
+                {% if addr.is_default %}<span class="badge badge-soft-success mt-1">Default</span>{% endif %}
+            </div>
+            {% empty %}
+            <p class="small text-muted mb-0">No saved addresses.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Order History ({{ orders.count }})</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in orders %}
+                        <tr>
+                            <td class="fw-semibold">{{ o.order_number }}</td>
+                            <td><small class="text-muted">{{ o.created_at|date:"d M Y" }}</small></td>
+                            <td>₹{{ o.total_amount|floatformat:2 }}</td>
+                            <td>{{ o.payment_status }}</td>
+                            <td>{{ o.get_order_status_display }}</td>
+                            <td class="text-end"><a href="{% url 'dashboard_order_detail' o.pk %}" class="btn btn-sm btn-light border">Open</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">No orders placed yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

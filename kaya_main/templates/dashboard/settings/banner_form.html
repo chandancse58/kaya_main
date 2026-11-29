@@ -1,0 +1,25 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}{% if banner %}Edit Banner{% else %}Add Banner{% endif %}{% endblock %}
+{% block page_title %}{% if banner %}Edit Banner{% else %}Add Banner{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card-panel p-4" style="max-width: 680px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label small fw-semibold">Website Setting*</label>{{ form.website_setting }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Banner Placement*</label>{{ form.banner_type }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Title</label>{{ form.title }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Subtitle</label>{{ form.sub_title }}</div>
+            <div class="col-md-8"><label class="form-label small fw-semibold">Redirect URL</label>{{ form.link }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Display Order</label>{{ form.order }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Image*</label>{{ form.image }}</div>
+            <div class="col-12"><div class="form-check">{{ form.is_active }} <label class="form-check-label small fw-semibold">Active</label></div></div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-kaya">Save Banner</button>
+            <a href="{% url 'dashboard_settings' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

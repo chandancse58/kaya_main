@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Contact Us | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container">
+        <h1>{{ page.title|default:"Contact Us" }}</h1>
+        <ol class="kaya-breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li>Contact Us</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card border rounded-4 p-4 h-100 text-center">
+                    <i class="bi bi-geo-alt fs-2 mb-2" style="color:var(--kaya-brand);"></i>
+                    <h6 class="fw-bold">Visit Us</h6>
+                    <p class="small text-muted mb-0">{{ company_address }}</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border rounded-4 p-4 h-100 text-center">
+                    <i class="bi bi-envelope fs-2 mb-2" style="color:var(--kaya-brand);"></i>
+                    <h6 class="fw-bold">Email Us</h6>
+                    <p class="small text-muted mb-0">
+                        <a href="mailto:{{ site_setting.email|default:'kayafashion_india@gmail.com' }}" class="text-decoration-none text-muted">{{ site_setting.email|default:"kayafashion_india@gmail.com" }}</a>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border rounded-4 p-4 h-100 text-center">
+                    <i class="bi bi-telephone fs-2 mb-2" style="color:var(--kaya-brand);"></i>
+                    <h6 class="fw-bold">Call / WhatsApp</h6>
+                    <p class="small text-muted mb-0">
+                        <a href="tel:{{ site_setting.contact_number|default:'+918378936303' }}" class="text-decoration-none text-muted">{{ site_setting.contact_number|default:"+91 8378936303" }}</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-6">
+                <div class="card border rounded-4 p-4 p-md-5 shadow-sm h-100">
+                    <h3 class="fw-bold mb-2">Have Any Question?</h3>
+                    <p class="text-muted small mb-4">Send us a message and our support team will respond promptly.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Your Name*</label>
+                                <input type="text" name="name" class="form-control" placeholder="Full Name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Your Email*</label>
+                                <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Mobile Number</label>
+                                <input type="tel" name="phone" class="form-control" placeholder="Optional">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Subject</label>
+                                <input type="text" name="subject" class="form-control" placeholder="Order query, bulk order, sizing...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Message*</label>
+                                <textarea name="message" rows="4" class="form-control" placeholder="How can we help you?" required></textarea>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <button type="submit" class="btn btn-kaya rounded-pill px-5 py-2 fw-semibold">Send Message</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border rounded-4 shadow-sm overflow-hidden h-100 d-flex flex-column">
+                    <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 bg-light">
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ site_setting.site_title|default:"Kaya Fashion" }} Location</h5>
+                            <small class="text-muted"><i class="bi bi-geo-alt me-1" style="color:var(--kaya-brand);"></i>{{ company_address }}</small>
+                        </div>
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ map_query }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Open in Google Maps
+                        </a>
+                    </div>
+                    <div class="flex-grow-1" style="min-height: 400px;">
+                        <iframe
+                            title="{{ site_setting.site_title|default:'Kaya Fashion' }} Google Map"
+                            src="https://maps.google.com/maps?q={{ map_query }}&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                            style="border:0; width:100%; height:100%; min-height:400px; display:block;"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

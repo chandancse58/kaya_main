@@ -1,0 +1,386 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel{% endblock %} | Kaya Fashion</title>
+    {% include "includes/favicon_links.html" %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --kaya-primary: #9e2343;
+            --kaya-primary-dark: #7d1a34;
+            --kaya-primary-soft: #fdf2f4;
+            --kaya-sidebar-bg: #171315;
+            --kaya-sidebar-hover: #261f22;
+            --kaya-surface: #ffffff;
+            --kaya-bg: #f6f4f5;
+            --kaya-border: #e8e2e4;
+            --kaya-text: #1f1a1c;
+            --kaya-muted: #6c6367;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--kaya-bg);
+            color: var(--kaya-text);
+            margin: 0;
+        }
+        .admin-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+        .admin-sidebar {
+            width: 264px;
+            background: var(--kaya-sidebar-bg);
+            color: #e6dfe1;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1040;
+            transition: transform 0.25s ease;
+        }
+        .sidebar-brand {
+            padding: 20px 22px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sidebar-brand-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.4px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e85a7d;
+            display: inline-block;
+        }
+        .sidebar-section {
+            padding: 16px 14px 6px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #93878c;
+            font-weight: 600;
+        }
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 10px;
+            margin: 0;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 14px;
+            margin-bottom: 3px;
+            border-radius: 8px;
+            color: #cfc6c9;
+            text-decoration: none;
+            font-size: 0.89rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+        .sidebar-nav a:hover {
+            background: var(--kaya-sidebar-hover);
+            color: #fff;
+        }
+        .sidebar-nav a.active {
+            background: var(--kaya-primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(158, 35, 67, 0.35);
+        }
+        .sidebar-nav a i { font-size: 1.05rem; }
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 14px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .admin-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-topbar {
+            background: var(--kaya-surface);
+            border-bottom: 1px solid var(--kaya-border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+        .admin-content {
+            padding: 26px 28px;
+            flex: 1;
+        }
+        .card-panel {
+            background: var(--kaya-surface);
+            border: 1px solid var(--kaya-border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(25, 15, 20, 0.04);
+        }
+        .card-panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--kaya-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .kpi-card {
+            background: var(--kaya-surface);
+            border: 1px solid var(--kaya-border);
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(25, 15, 20, 0.06);
+        }
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .btn-kaya {
+            background: var(--kaya-primary);
+            color: #fff;
+            border-color: var(--kaya-primary);
+        }
+        .btn-kaya:hover {
+            background: var(--kaya-primary-dark);
+            border-color: var(--kaya-primary-dark);
+            color: #fff;
+        }
+        .btn-outline-kaya {
+            color: var(--kaya-primary);
+            border-color: var(--kaya-primary);
+        }
+        .btn-outline-kaya:hover {
+            background: var(--kaya-primary);
+            color: #fff;
+        }
+        .table thead th {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--kaya-muted);
+            font-weight: 600;
+            background: #faf8f9;
+            border-bottom: 1px solid var(--kaya-border);
+            padding: 12px 14px;
+        }
+        .table tbody td {
+            padding: 12px 14px;
+            vertical-align: middle;
+            border-color: #f1ecef;
+            font-size: 0.9rem;
+        }
+        .badge-soft-success { background: #e8f7ef; color: #146c43; }
+        .badge-soft-warning { background: #fff6e0; color: #996500; }
+        .badge-soft-danger { background: #fdebed; color: #a71d2a; }
+        .badge-soft-info { background: #e8f3ff; color: #0a58ca; }
+        .badge-soft-secondary { background: #f1eff0; color: #564d51; }
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1035;
+        }
+        @media (max-width: 991px) {
+            .admin-sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+            }
+            .admin-sidebar.open { transform: translateX(0); }
+            .sidebar-backdrop.open { display: block; }
+            .admin-content, .admin-topbar { padding-left: 16px; padding-right: 16px; }
+        }
+        .django-ckeditor-widget { width: 100% !important; display: block !important; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-brand">
+            <a href="{% url 'dashboard_home' %}" class="sidebar-brand-title">
+                <span class="brand-dot"></span>
+                <span>Kaya Admin</span>
+            </a>
+            <button type="button" class="btn btn-sm text-white d-lg-none" id="closeSidebarBtn">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-section">Analytics</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="{% url 'dashboard_home' %}" class="{% if active_nav == 'overview' %}active{% endif %}">
+                    <i class="bi bi-speedometer2"></i><span>Overview</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section">Commerce</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="{% url 'dashboard_orders' %}" class="{% if active_nav == 'orders' %}active{% endif %}">
+                    <i class="bi bi-bag-check"></i><span>Orders &amp; Payments</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard_products' %}" class="{% if active_nav == 'products' %}active{% endif %}">
+                    <i class="bi bi-box-seam"></i><span>Products</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard_categories' %}" class="{% if active_nav == 'categories' %}active{% endif %}">
+                    <i class="bi bi-grid"></i><span>Categories</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard_customers' %}" class="{% if active_nav == 'customers' %}active{% endif %}">
+                    <i class="bi bi-people"></i><span>Customers</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard_coupons' %}" class="{% if active_nav == 'coupons' %}active{% endif %}">
+                    <i class="bi bi-ticket-perforated"></i><span>Coupons</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section">Content &amp; Engagement</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="{% url 'dashboard_reviews' %}" class="{% if active_nav == 'reviews' %}active{% endif %}">
+                    <i class="bi bi-star-half"></i><span>Reviews</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard_inquiries' %}" class="{% if active_nav == 'inquiries' %}active{% endif %}">
+                    <i class="bi bi-chat-square-text"></i><span>Inquiries</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard_newsletters' %}" class="{% if active_nav == 'newsletters' %}active{% endif %}">
+                    <i class="bi bi-newspaper"></i><span>Newsletters</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'dashboard_settings' %}" class="{% if active_nav == 'settings' %}active{% endif %}">
+                    <i class="bi bi-sliders"></i><span>Storefront &amp; Banners</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'home' %}" class="btn btn-sm btn-outline-light w-100 mb-2" target="_blank">
+                <i class="bi bi-box-arrow-up-right me-1"></i> View Storefront
+            </a>
+            <a href="{% url 'dashboard_logout' %}" class="btn btn-sm btn-danger w-100">
+                <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" id="openSidebarBtn">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div>
+                    <h5 class="mb-0 fw-semibold">{% block page_title %}Dashboard{% endblock %}</h5>
+                    <small class="text-muted">{% block page_subtitle %}Kaya Fashion Commerce Management{% endblock %}</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/admin/" class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex align-items-center gap-1">
+                    <i class="bi bi-database-gear"></i> Django Admin
+                </a>
+                <div class="d-flex align-items-center gap-2 bg-light px-3 py-1 rounded-pill border">
+                    <i class="bi bi-person-circle text-secondary"></i>
+                    <span class="small fw-semibold">{{ request.user.username }}</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sidebar = document.getElementById('adminSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const openBtn = document.getElementById('openSidebarBtn');
+    const closeBtn = document.getElementById('closeSidebarBtn');
+    function toggle(show) {
+        sidebar.classList.toggle('open', show);
+        backdrop.classList.toggle('open', show);
+    }
+    if (openBtn) openBtn.addEventListener('click', () => toggle(true));
+    if (closeBtn) closeBtn.addEventListener('click', () => toggle(false));
+    if (backdrop) backdrop.addEventListener('click', () => toggle(false));
+
+    // Sync CKEditor rich-text widgets back into hidden textareas on form submit
+    document.querySelectorAll('textarea[data-type="ckeditortype"]').forEach(function (ta) {
+        ta.removeAttribute('required');
+    });
+    document.addEventListener('submit', function () {
+        if (window.CKEDITOR && CKEDITOR.instances) {
+            Object.keys(CKEDITOR.instances).forEach(function (name) {
+                CKEDITOR.instances[name].updateElement();
+            });
+        }
+    });
+});
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

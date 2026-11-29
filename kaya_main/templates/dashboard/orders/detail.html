@@ -1,0 +1,181 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block page_title %}Order {{ order.order_number }}{% endblock %}
+{% block page_subtitle %}Placed on {{ order.created_at|date:"d M Y, h:i A" }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a href="{% url 'dashboard_orders' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back to Orders</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'dashboard_order_invoice' order.pk %}" target="_blank" class="btn btn-sm btn-outline-dark">
+            <i class="bi bi-receipt me-1"></i> View Invoice
+        </a>
+        <a href="{% url 'dashboard_order_invoice_download' order.pk %}" class="btn btn-sm btn-kaya">
+            <i class="bi bi-download me-1"></i> Download Invoice
+        </a>
+        <a href="{% url 'dashboard_order_label' order.pk %}" target="_blank" class="btn btn-sm btn-outline-dark">
+            <i class="bi bi-upc-scan me-1"></i> Shipping Label
+        </a>
+        <a href="{% url 'dashboard_order_label_download' order.pk %}" class="btn btn-sm btn-dark">
+            <i class="bi bi-file-earmark-arrow-down me-1"></i> Download Label
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-panel mb-4">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Order Items ({{ order.items.count }})</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if item.variant_image_url %}
+                                    <img src="{{ item.variant_image_url }}" alt="{{ item.product_name }}" class="rounded border flex-shrink-0" style="width:48px;height:48px;object-fit:cover;">
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-medium">{{ item.product_name }}</div>
+                                        {% include "includes/order_item_variant_meta.html" with item=item hide_sku=True %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td><code>{{ item.product_sku }}</code></td>
+                            <td class="text-end">₹{{ item.unit_price|floatformat:2 }}</td>
+                            <td class="text-center">{{ item.quantity }}</td>
+                            <td class="text-end fw-semibold">₹{{ item.total_price|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr><td colspan="4" class="text-end">Subtotal</td><td class="text-end">₹{{ order.subtotal|floatformat:2 }}</td></tr>
+                        {% if order.discount_amount > 0 %}
+                        <tr><td colspan="4" class="text-end text-success">Discount {% if order.coupon %}({{ order.coupon.code }}){% endif %}</td><td class="text-end text-success">-₹{{ order.discount_amount|floatformat:2 }}</td></tr>
+                        {% endif %}
+                        <tr><td colspan="4" class="text-end">Shipping</td><td class="text-end">₹{{ order.shipping_fee|floatformat:2 }}</td></tr>
+                        <tr><td colspan="4" class="text-end">Tax</td><td class="text-end">₹{{ order.tax_amount|floatformat:2 }}</td></tr>
+                        <tr><td colspan="4" class="text-end fw-bold fs-6">Grand Total</td><td class="text-end fw-bold fs-6">₹{{ order.total_amount|floatformat:2 }}</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card-panel p-3 h-100">
+                    <h6 class="fw-semibold mb-2">Billing Address</h6>
+                    <pre class="mb-0 small text-muted" style="white-space: pre-wrap; font-family: inherit;">{{ order.billing_address|default:"Not provided" }}</pre>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card-panel p-3 h-100">
+                    <h6 class="fw-semibold mb-2">Shipping Address</h6>
+                    <pre class="mb-0 small text-muted" style="white-space: pre-wrap; font-family: inherit;">{{ order.shipping_address|default:"Not provided" }}</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-panel p-4">
+            <h6 class="fw-semibold mb-3"><i class="bi bi-clock-history me-2"></i>Order Status Log</h6>
+            <div class="list-group list-group-flush">
+                {% for log in order.status_logs.all %}
+                <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div>
+                        <span class="badge {% if log.status == 'DELIVERED' %}badge-soft-success{% elif log.status == 'CANCELLED' or log.status == 'REFUNDED' %}badge-soft-danger{% elif log.status == 'SHIPPED' %}badge-soft-info{% else %}badge-soft-secondary{% endif %} me-2">
+                            {{ log.get_status_display }}
+                        </span>
+                        {% if log.note %}
+                        <span class="small text-dark">{{ log.note }}</span>
+                        {% endif %}
+                        {% if log.changed_by %}
+                        <div class="small text-muted mt-1">Updated by: {{ log.changed_by.get_full_name|default:log.changed_by.username }}</div>
+                        {% endif %}
+                    </div>
+                    <small class="text-muted text-nowrap">{{ log.created_at|date:"d M Y, h:i A" }}</small>
+                </div>
+                {% empty %}
+                <div class="small text-muted">No status transitions recorded yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-panel p-4 mb-4">
+            <h6 class="fw-semibold mb-3">Update Fulfillment &amp; Payment</h6>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Order Status</label>
+                    {{ form.order_status }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Payment Status</label>
+                    {{ form.payment_status }}
+                </div>
+                <div class="p-3 rounded-3 bg-light border mb-3">
+                    <div class="small fw-semibold mb-2 text-dark">
+                        <i class="bi bi-cash-coin me-1"></i>COD Collection Details
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Transaction ID</label>
+                        {{ form.transaction_id }}
+                        {% if form.transaction_id.errors %}<div class="text-danger small mt-1">{{ form.transaction_id.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div>
+                        <label class="form-label small fw-semibold mb-1">Bank / Payment Details</label>
+                        {{ form.bank_details }}
+                    </div>
+                    <small class="text-muted d-block mt-2" style="font-size:0.74rem;">
+                        When COD Payment Status is set to <strong>Paid</strong>, Payment status becomes <code>success</code> and Order status is set to <strong>Processing</strong>.
+                    </small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Courier Name</label>
+                    {{ form.courier_name }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Tracking Number</label>
+                    {{ form.tracking_number }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Notes</label>
+                    {{ form.notes }}
+                </div>
+                <button type="submit" class="btn btn-kaya w-100">Save Order Changes</button>
+            </form>
+        </div>
+
+        <div class="card-panel p-3">
+            <h6 class="fw-semibold mb-2">Payment Audit</h6>
+            {% for p in order.payments.all %}
+            <div class="border rounded p-2 mb-2 bg-light small">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong>{{ p.get_payment_method_display }}</strong>
+                    <span class="badge {% if p.status|lower == 'success' or p.status == 'PAID' or p.status == 'CAPTURED' %}bg-success{% elif p.status == 'FAILED' %}bg-danger{% else %}bg-secondary{% endif %}">{{ p.status }}</span>
+                </div>
+                {% if p.transaction_id %}<div>Txn: <code>{{ p.transaction_id }}</code></div>{% endif %}
+                {% if p.bank_details %}<div class="text-dark mt-1"><strong>Bank:</strong> {{ p.bank_details }}</div>{% endif %}
+                {% if p.razorpay_order_id %}<div>RZP Order: <code>{{ p.razorpay_order_id }}</code></div>{% endif %}
+                <div class="text-muted mt-1">Updated: {{ p.updated_at|date:"d M Y, H:i" }}</div>
+            </div>
+            {% empty %}
+            <p class="small text-muted mb-0">No payment records logged yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

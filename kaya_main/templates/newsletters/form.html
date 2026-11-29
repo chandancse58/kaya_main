@@ -1,0 +1,36 @@
+<div class="container mt-4">
+    {{ form.media }}
+    <h2>{{ action }} Newsletter</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-12">
+                {{ form.title.label_tag }}
+                {{ form.title }}
+            </div>
+            <div class="col-md-12">{{ form.slug.label_tag }} {{ form.slug }}</div> 
+            <div class="col-md-12">
+                {{ form.short_description.label_tag }}
+                {{ form.short_description }}
+            </div>
+            <div class="col-md-12">
+                {{ form.textbox.label_tag }}
+                {{ form.textbox }}
+            </div>
+            <div class="col-md-6">
+                {{ form.image.label_tag }}
+                {{ form.image }}
+            </div>
+            <div class="col-md-6">
+                {{ form.video.label_tag }}
+                {{ form.video }}
+            </div>
+            <div class="col-md-6">
+                {{ form.status.label_tag }}
+                {{ form.status }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">Save Newsletter</button>
+        <a href="{% url 'newsletter_list' %}" class="btn btn-secondary mt-3">Cancel</a>
+    </form>
+</div>

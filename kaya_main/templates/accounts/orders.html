@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}My Orders | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container">
+        <h1>My Orders</h1>
+        <ol class="kaya-breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li><a href="{% url 'customer_profile' %}">Profile</a></li>
+            <li>/</li>
+            <li>Orders</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        {% for order in orders %}
+        <div class="card border rounded-4 p-4 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-3 gap-2">
+                <div>
+                    <h6 class="fw-bold mb-1">Order #{{ order.order_number }}</h6>
+                    <small class="text-muted">Placed on {{ order.created_at|date:"d M Y, h:i A" }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-light text-dark border">{{ order.get_order_status_display }}</span>
+                    <span class="badge {% if order.payment_status == 'PAID' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ order.get_payment_status_display }}</span>
+                    <a href="{% url 'customer_order_invoice_download' order.pk %}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                        <i class="bi bi-download me-1"></i>Invoice PDF
+                    </a>
+                    <a href="{% url 'customer_order_detail' order.pk %}" class="btn btn-sm btn-kaya rounded-pill px-3">Order Details</a>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center small">
+                <span class="text-muted">{{ order.items.count }} item(s) • {{ order.payment_method_label }}</span>
+                <strong class="fs-6" style="color:var(--kaya-brand);">Total: ₹{{ order.total_amount|floatformat:2 }}</strong>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <i class="bi bi-bag-x fs-1 text-muted d-block mb-3"></i>
+            <h5>No orders yet</h5>
+            <p class="text-muted small">Start exploring our silk &amp; designer saree collections.</p>
+            <a href="{% url 'shop' %}" class="btn btn-kaya rounded-pill px-4">Shop Now</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

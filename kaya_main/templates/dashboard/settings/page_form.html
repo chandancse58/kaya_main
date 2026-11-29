@@ -1,0 +1,26 @@
+{% extends "dashboard/base_admin.html" %}
+{% block extra_head %}{{ form.media }}{% endblock %}
+{% block title %}{% if page %}Edit Page{% else %}Add Page{% endif %}{% endblock %}
+{% block page_title %}{% if page %}Edit Page{% else %}Add Information Page{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card-panel p-4" style="max-width: 820px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label small fw-semibold">Page Title*</label>{{ form.title }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Slug</label>{{ form.slug }}</div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">Sort Order</label>{{ form.sort_order }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Content*</label>{{ form.description }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Meta Title</label>{{ form.meta_title }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Meta Keywords</label>{{ form.meta_keyword }}</div>
+            <div class="col-12"><label class="form-label small fw-semibold">Meta Description</label>{{ form.meta_description }}</div>
+            <div class="col-12"><div class="form-check">{{ form.is_active }} <label class="form-check-label small fw-semibold">Published</label></div></div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-kaya">Save Page</button>
+            <a href="{% url 'dashboard_settings' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

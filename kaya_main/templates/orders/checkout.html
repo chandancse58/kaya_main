@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Checkout | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container">
+        <h1>Secure Checkout</h1>
+        <ol class="kaya-breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li><a href="{% url 'cart_view' %}">Cart</a></li>
+            <li>/</li>
+            <li>Checkout</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Checkout Form -->
+            <div class="col-lg-8">
+                {% if saved_addresses %}
+                <div class="card border rounded-4 p-4 mb-4">
+                    <h6 class="fw-bold mb-3">Saved Addresses (Click to Fill)</h6>
+                    <div class="row g-2">
+                        {% for addr in saved_addresses %}
+                        <div class="col-md-6">
+                            <button type="button"
+                                    class="btn btn-outline-secondary text-start w-100 p-3 rounded-3 js-use-address {% if addr.is_default %}border-dark{% endif %}"
+                                    data-fullname="{{ addr.full_name|escapejs }}"
+                                    data-phone="{{ addr.phone|escapejs }}"
+                                    data-email="{{ addr.email|escapejs }}"
+                                    data-address="{{ addr.address_line|escapejs }}"
+                                    data-city="{{ addr.city|escapejs }}"
+                                    data-state="{{ addr.state|escapejs }}"
+                                    data-pincode="{{ addr.pincode|escapejs }}">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-bold text-dark">{{ addr.full_name }}</span>
+                                    {% if addr.is_default %}<span class="badge bg-success-subtle text-success" style="font-size:10px;">Default</span>{% endif %}
+                                </div>
+                                <div class="small fw-semibold">{{ addr.address_line|truncatechars:45 }}</div>
+                                <small class="text-muted">{{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</small>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'redirect_to_razorpay' %}" id="checkoutForm">
+                    {% csrf_token %}
+                    <div class="card border rounded-4 p-4 mb-4">
+                        <h5 class="fw-bold mb-3">Billing &amp; Delivery Address</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name*</label>
+                                <input type="text" name="full_name" id="billFullName" class="form-control" value="{{ default_full_name|default:customer.username }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Mobile Number*</label>
+                                <input type="tel" name="phone" id="billPhone" class="form-control bg-light" value="{{ default_address.phone|default:customer.mobile }}" readonly>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Email Address</label>
+                                <input type="email" name="email" id="billEmail" class="form-control bg-light" value="{{ default_address.email|default:customer.email }}" readonly>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Street Address / House No / Landmark*</label>
+                                <textarea name="address" id="billAddress" rows="2" class="form-control" required>{{ default_address.address_line|default:'' }}</textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">City / District*</label>
+                                <input type="text" name="city" id="billCity" class="form-control" value="{{ default_address.city|default:'' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">State*</label>
+                                <input type="text" name="state" id="billState" class="form-control" value="{{ default_address.state|default:'' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">PIN Code*</label>
+                                <input type="text" name="pincode" id="billPincode" class="form-control" pattern="[0-9]{6}" maxlength="6" value="{{ default_address.pincode|default:'' }}" required>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="different_shipping" name="different_shipping">
+                            <label class="form-check-label fw-semibold small" for="different_shipping">Ship to a different address?</label>
+                        </div>
+
+                        <div id="shipping_address_section" style="display:none;" class="border rounded-3 p-3 bg-light mb-3">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label small">Recipient Name*</label><input type="text" name="shipping_full_name" class="form-control shipping-field"></div>
+                                <div class="col-md-6"><label class="form-label small">Recipient Phone*</label><input type="tel" name="shipping_phone" class="form-control shipping-field"></div>
+                                <div class="col-12"><label class="form-label small">Recipient Email</label><input type="email" name="shipping_email" class="form-control"></div>
+                                <div class="col-12"><label class="form-label small">Shipping Address*</label><textarea name="shipping_address" rows="2" class="form-control shipping-field"></textarea></div>
+                                <div class="col-md-4"><label class="form-label small">City*</label><input type="text" name="shipping_city" class="form-control shipping-field"></div>
+                                <div class="col-md-4"><label class="form-label small">State*</label><input type="text" name="shipping_state" class="form-control shipping-field"></div>
+                                <div class="col-md-4"><label class="form-label small">PIN Code*</label><input type="text" name="shipping_pincode" maxlength="6" pattern="[0-9]{6}" class="form-control shipping-field"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold">Order Notes (Optional)</label>
+                            <textarea name="order_notes" rows="2" class="form-control" placeholder="Delivery instructions or gift note..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="card border rounded-4 p-4">
+                        <h5 class="fw-bold mb-3">Payment Method</h5>
+                        <div class="border rounded-3 p-3 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" id="payRazorpay" value="RAZORPAY" checked>
+                                <label class="form-check-label fw-semibold" for="payRazorpay">
+                                    Online Payment (Razorpay — UPI, Cards, NetBanking)
+                                </label>
+                            </div>
+                            <small class="text-muted d-block ms-4 mt-1">100% secure encrypted payment gateway.</small>
+                        </div>
+                        <div class="border rounded-3 p-3 mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" id="payCOD" value="COD">
+                                <label class="form-check-label fw-semibold" for="payCOD">
+                                    Cash on Delivery (COD)
+                                </label>
+                            </div>
+                            <small class="text-muted d-block ms-4 mt-1">Pay conveniently in cash or UPI upon delivery.</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-kaya w-100 rounded-pill py-3 fw-bold fs-6">
+                            Complete Order — ₹{{ total_amount|floatformat:2 }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Order Summary & Coupon -->
+            <div class="col-lg-4">
+                <div class="card border rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Your Order ({{ total_quantity }} items)</h5>
+                    {% for item in cart_items %}
+                    <div class="d-flex justify-content-between align-items-start gap-2 small py-2 border-bottom">
+                        <div class="d-flex align-items-start gap-2 pe-2 min-width-0">
+                            {% if item.variant_image_url %}
+                            <img src="{{ item.variant_image_url }}" alt="{{ item.product_name }}" class="rounded border flex-shrink-0" style="width:48px;height:48px;object-fit:cover;">
+                            {% endif %}
+                            <div class="min-width-0">
+                                <div class="fw-semibold">{{ item.product_name }}</div>
+                                {% include "includes/order_item_variant_meta.html" with item=item show_dot=True %}
+                                <small class="text-muted">Qty: {{ item.quantity }} &times; ₹{{ item.unit_price|floatformat:2 }}</small>
+                            </div>
+                        </div>
+                        <strong class="text-nowrap">₹{{ item.total_price|floatformat:2 }}</strong>
+                    </div>
+                    {% endfor %}
+
+                    <div class="pt-3">
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span>Subtotal</span>
+                            <span>₹{{ subtotal|floatformat:2 }}</span>
+                        </div>
+                        {% if discount_amount > 0 %}
+                        <div class="d-flex justify-content-between small mb-2 text-success">
+                            <span>Coupon ({{ order.coupon.code }})</span>
+                            <span>-₹{{ discount_amount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span>Shipping</span>
+                            <span class="text-success">{% if shipping_fee > 0 %}₹{{ shipping_fee|floatformat:2 }}{% else %}FREE{% endif %}</span>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold fs-5 pt-2 border-top">
+                            <span>Total</span>
+                            <span style="color:var(--kaya-brand);">₹{{ total_amount|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coupon Box -->
+                <div class="card border rounded-4 p-4">
+                    <h6 class="fw-bold mb-2">Have a Coupon Code?</h6>
+                    {% if order.coupon %}
+                        <div class="d-flex justify-content-between align-items-center bg-success-subtle text-success p-2 rounded-3 small">
+                            <span>Applied: <strong>{{ order.coupon.code }}</strong></span>
+                            <form method="post" action="{% url 'remove_coupon' %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-xs btn-link text-danger p-0 small">Remove</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'apply_coupon' %}" class="input-group input-group-sm">
+                            {% csrf_token %}
+                            <input type="text" name="code" class="form-control text-uppercase" placeholder="Enter promo code" required>
+                            <button type="submit" class="btn btn-kaya">Apply</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const chk = document.getElementById("different_shipping");
+    const sec = document.getElementById("shipping_address_section");
+    const fields = document.querySelectorAll(".shipping-field");
+    function toggle() {
+        const on = chk.checked;
+        sec.style.display = on ? "block" : "none";
+        fields.forEach(f => f.required = on);
+    }
+    chk?.addEventListener("change", toggle);
+    toggle();
+
+    document.querySelectorAll(".js-use-address").forEach(btn => {
+        btn.addEventListener("click", function () {
+            document.querySelectorAll(".js-use-address").forEach(b => b.classList.remove("border-dark", "bg-light"));
+            this.classList.add("border-dark", "bg-light");
+            const fullNameEl = document.getElementById("billFullName");
+            const phoneEl = document.getElementById("billPhone");
+            const emailEl = document.getElementById("billEmail");
+            if (fullNameEl && this.dataset.fullname) fullNameEl.value = this.dataset.fullname;
+            if (phoneEl && this.dataset.phone) phoneEl.value = this.dataset.phone;
+            if (emailEl && this.dataset.email) emailEl.value = this.dataset.email;
+            document.getElementById("billAddress").value = this.dataset.address;
+            document.getElementById("billCity").value = this.dataset.city;
+            document.getElementById("billState").value = this.dataset.state;
+            document.getElementById("billPincode").value = this.dataset.pincode;
+        });
+    });
+});
+</script>
+{% endblock %}

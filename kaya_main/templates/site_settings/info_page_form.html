@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{{ form.media }}
+<div class="container my-4" style="max-width: 800px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">{{ title }}</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label class="form-label">Page Title</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Slug</label>
+                        {{ form.slug }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Page Content</label>
+                    {{ form.description }}
+                </div>
+
+                <hr class="my-4">
+                <h5>SEO Settings</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Meta Title</label>
+                    {{ form.meta_title }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Meta Description</label>
+                    {{ form.meta_description }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Meta Keywords</label>
+                    {{ form.meta_keyword }}
+                </div>
+
+                <div class="row align-items-center mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Sort Order</label>
+                        {{ form.sort_order }}
+                    </div>
+                    <div class="col-md-4 mt-4">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label">Is Active</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'info_page_list' %}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-success">Save Page</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

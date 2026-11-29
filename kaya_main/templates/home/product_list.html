@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if category %}{{ category.name }}{% else %}Shop All Sarees{% endif %} | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner">
+    <div class="container">
+        <h1>{% if category %}{{ category.name }}{% else %}All Sarees &amp; Collections{% endif %}</h1>
+        <ol class="kaya-breadcrumb">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li>/</li>
+            <li>{% if category %}{{ category.name }}{% else %}Shop{% endif %}</li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <form id="filter-form" method="GET" action="">
+            <div class="row g-4">
+                <!-- Sidebar Filters -->
+                <div class="col-lg-3">
+                    <div class="card border rounded-4 p-4 sticky-lg-top" style="top:86px;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Filters</h6>
+                            {% if search_query or selected_price or sort_by %}
+                            <a href="?" class="small text-decoration-none" style="color:var(--kaya-brand);">Reset</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Search</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="search" value="{{ search_query|default:'' }}" class="form-control" placeholder="Search sarees...">
+                                <button class="btn btn-kaya" type="submit"><i class="bi bi-search"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Collections</label>
+                            <div class="list-group list-group-flush small">
+                                <a href="{% url 'shop' %}" class="list-group-item list-group-item-action border-0 px-0 py-1 {% if not category %}fw-bold{% endif %}" {% if not category %}style="color:var(--kaya-brand);"{% endif %}>
+                                    All Collections
+                                </a>
+                                {% for cat in categories %}
+                                <a href="{% url 'product_category_view' cat.slug %}" class="list-group-item list-group-item-action border-0 px-0 py-1 {% if category and category.slug == cat.slug %}fw-bold{% endif %}" {% if category and category.slug == cat.slug %}style="color:var(--kaya-brand);"{% endif %}>
+                                    {{ cat.name }}
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label small fw-semibold">Price Range</label>
+                            <div class="d-flex flex-column gap-2 small">
+                                <label class="form-check-label">
+                                    <input type="radio" class="form-check-input me-2" name="price_range" value="" {% if not selected_price %}checked{% endif %} onchange="this.form.submit()"> All Prices
+                                </label>
+                                <label class="form-check-label">
+                                    <input type="radio" class="form-check-input me-2" name="price_range" value="400-500" {% if selected_price == '400-500' %}checked{% endif %} onchange="this.form.submit()"> ₹400 – ₹500
+                                </label>
+                                <label class="form-check-label">
+                                    <input type="radio" class="form-check-input me-2" name="price_range" value="500-800" {% if selected_price == '500-800' %}checked{% endif %} onchange="this.form.submit()"> ₹500 – ₹800
+                                </label>
+                                <label class="form-check-label">
+                                    <input type="radio" class="form-check-input me-2" name="price_range" value="800-1000" {% if selected_price == '800-1000' %}checked{% endif %} onchange="this.form.submit()"> ₹800 – ₹1000
+                                </label>
+                                <label class="form-check-label">
+                                    <input type="radio" class="form-check-input me-2" name="price_range" value="1000-above" {% if selected_price == '1000-above' %}checked{% endif %} onchange="this.form.submit()"> Above ₹1000
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="col-lg-9">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-2">
+                        <span class="small text-muted">
+                            {% if paginator.count %}
+                                Showing {{ products.start_index }}–{{ products.end_index }} of {{ paginator.count }} products
+                            {% else %}
+                                0 products found
+                            {% endif %}
+                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small text-muted">Sort by:</span>
+                            <select name="sort" class="form-select form-select-sm" style="width:190px;" onchange="this.form.submit()">
+                                <option value="">Featured</option>
+                                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                                <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Best Sellers</option>
+                                <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        {% for product in products %}
+                        <div class="col-6 col-md-4">
+                            {% include "home/partials/product_card.html" with product=product %}
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+                            <h5>No sarees matched your filter</h5>
+                            <p class="text-muted small">Try clearing your search or price filters.</p>
+                            <a href="{% url 'shop' %}" class="btn btn-kaya rounded-pill px-4">View All Sarees</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if is_paginated %}
+                    <nav class="mt-5 d-flex justify-content-center">
+                        <ul class="pagination">
+                            {% if products.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ products.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_price %}&price_range={{ selected_price }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">&laquo;</a>
+                            </li>
+                            {% endif %}
+                            {% for num in paginator.page_range %}
+                            <li class="page-item {% if products.number == num %}active{% endif %}">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_price %}&price_range={{ selected_price }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endfor %}
+                            {% if products.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ products.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_price %}&price_range={{ selected_price }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">&raquo;</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

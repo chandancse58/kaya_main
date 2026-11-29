@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Complete Payment | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="mx-auto card border rounded-4 p-4 p-md-5 text-center shadow-sm" style="max-width:480px;">
+            <div class="spinner-border text-danger mx-auto mb-3" role="status"></div>
+            <h4 class="fw-bold mb-2">Opening Secure Payment</h4>
+            <p class="text-muted small mb-1">Order #{{ order.order_number }}</p>
+            <p class="fs-4 fw-bold mb-4" style="color:var(--kaya-brand);">₹{{ order.total_amount|floatformat:2 }}</p>
+            <button type="button" id="retryPayBtn" class="btn btn-kaya rounded-pill px-4">Pay Now with Razorpay</button>
+        </div>
+    </div>
+</section>
+
+<form id="verify-payment-form" method="POST" action="{% url 'razorpay_payment_return' %}" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+</form>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const options = {
+        key: "{{ razorpay_key|escapejs }}",
+        amount: "{{ razorpay_order.amount }}",
+        currency: "INR",
+        name: "Kaya Fashion",
+        description: "Order {{ order.order_number|escapejs }}",
+        order_id: "{{ razorpay_order.id|escapejs }}",
+        prefill: {
+            name: "{{ customer_name|escapejs }}",
+            email: "{{ customer_email|escapejs }}",
+            contact: "{{ customer_phone|escapejs }}"
+        },
+        theme: { color: "#9e2343" },
+        handler: function (response) {
+            document.getElementById("razorpay_payment_id").value = response.razorpay_payment_id;
+            document.getElementById("razorpay_order_id").value = response.razorpay_order_id;
+            document.getElementById("razorpay_signature").value = response.razorpay_signature;
+            document.getElementById("verify-payment-form").submit();
+        },
+        modal: {
+            ondismiss: function () {
+                window.location.href = "{% url 'payment_failure' %}";
+            }
+        }
+    };
+    const rzp = new Razorpay(options);
+    rzp.on("payment.failed", function () {
+        window.location.href = "{% url 'payment_failure' %}";
+    });
+    document.getElementById("retryPayBtn").addEventListener("click", () => rzp.open());
+    rzp.open();
+});
+</script>
+{% endblock %}

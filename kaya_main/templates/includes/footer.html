@@ -1,0 +1,466 @@
+{% load static %}
+<style>
+    .kaya-footer {
+        background: #faf5f3;
+        border-top: 1px solid var(--kaya-border);
+        color: var(--kaya-ink);
+    }
+    .kaya-footer-heading {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+        color: var(--kaya-ink);
+        margin-bottom: 1rem;
+    }
+    .kaya-footer-link {
+        color: var(--kaya-muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+        display: inline-block;
+        padding: 3px 0;
+        transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .kaya-footer-link:hover {
+        color: var(--kaya-brand);
+        transform: translateX(2px);
+    }
+    .kaya-footer-social {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid #dfd4d7;
+        background: #fff;
+        color: var(--kaya-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    .kaya-footer-social:hover {
+        background: var(--kaya-brand);
+        border-color: var(--kaya-brand);
+        color: #fff;
+    }
+    .kaya-footer-bottom {
+        background: #1f1a1c;
+        color: #d8cfd2;
+        font-size: 0.82rem;
+    }
+</style>
+
+<footer class="kaya-footer mt-5">
+    <div class="container py-5">
+        <div class="row g-4 g-lg-5">
+            <!-- Brand & Contact -->
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'home' %}" class="d-inline-block mb-3">
+                    <img src="{% static 'images/kaya/logo-header.png' %}" alt="{{ site_setting.site_title|default:'Kaya Fashion' }}" style="height:60px; width:auto; display:block;">
+                </a>
+                <p class="small lh-lg mb-3" style="color:var(--kaya-muted); max-width:340px;">
+                    Redefining everyday elegance. Discover handcrafted silks, festive ethnic wear, and timeless sarees curated for every cherished occasion.
+                </p>
+                <div class="small mb-3" style="color:var(--kaya-muted);">
+                    <div class="mb-1">
+                        <i class="bi bi-telephone me-2" style="color:var(--kaya-brand);"></i>
+                        <a href="tel:{{ site_setting.contact_number|default:'+918378936303' }}" class="text-decoration-none text-dark fw-medium">+91 83789 36303</a>
+                    </div>
+                    <div>
+                        <i class="bi bi-envelope me-2" style="color:var(--kaya-brand);"></i>
+                        <a href="mailto:{{ site_setting.email|default:'kayafashion_india@gmail.com' }}" class="text-decoration-none text-dark fw-medium">{{ site_setting.email|default:"kayafashion_india@gmail.com" }}</a>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if site_setting.instagram_url %}
+                    <a href="{{ site_setting.instagram_url }}" target="_blank" rel="noopener noreferrer" class="kaya-footer-social" aria-label="Instagram" title="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                    {% endif %}
+                    {% if site_setting.facebook_url %}
+                    <a href="{{ site_setting.facebook_url }}" target="_blank" rel="noopener noreferrer" class="kaya-footer-social" aria-label="Facebook" title="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    {% endif %}
+                    {% if site_setting.youtube_url %}
+                    <a href="{{ site_setting.youtube_url }}" target="_blank" rel="noopener noreferrer" class="kaya-footer-social" aria-label="YouTube" title="YouTube">
+                        <i class="bi bi-youtube"></i>
+                    </a>
+                    {% endif %}
+                    {% if site_setting.pinterest_url %}
+                    <a href="{{ site_setting.pinterest_url }}" target="_blank" rel="noopener noreferrer" class="kaya-footer-social" aria-label="Pinterest" title="Pinterest">
+                        <i class="bi bi-pinterest"></i>
+                    </a>
+                    {% endif %}
+                    <a href="{{ site_setting.whatsapp_url|default:'https://api.whatsapp.com/send?text=Hello&phone=918378936303' }}" target="_blank" rel="noopener noreferrer" class="kaya-footer-social" aria-label="WhatsApp" title="WhatsApp">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+                    <a href="tel:{{ site_setting.contact_number|default:'+918378936303' }}" class="kaya-footer-social" aria-label="Call Us" title="Call Us">
+                        <i class="bi bi-telephone"></i>
+                    </a>
+                    <a href="mailto:{{ site_setting.email|default:'kayafashion_india@gmail.com' }}" class="kaya-footer-social" aria-label="Email Us" title="Email Us">
+                        <i class="bi bi-envelope"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Collections -->
+            <div class="col-6 col-lg-2 col-md-6">
+                <h6 class="kaya-footer-heading">Collections</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="{% url 'shop' %}" class="kaya-footer-link">All Sarees</a></li>
+                    {% for cat in categories|slice:":5" %}
+                    <li><a href="{% url 'product_category_view' cat.slug %}" class="kaya-footer-link">{{ cat.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Customer Care -->
+            <div class="col-6 col-lg-2 col-md-6">
+                <h6 class="kaya-footer-heading">Customer Care</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="{% url 'aboutus' %}" class="kaya-footer-link">About Us</a></li>
+                    <li><a href="{% url 'contact-us' %}" class="kaya-footer-link">Contact Us</a></li>
+                    <li><a href="{% url 'customer_profile' %}" class="kaya-footer-link">My Account</a></li>
+                    <li><a href="{% url 'customer_orders' %}" class="kaya-footer-link">Track Orders</a></li>
+                    {% for pg in footer_pages %}
+                        {% if pg.slug != 'about-us' and pg.slug != 'contact-us' %}
+                        <li><a href="{% url 'info_page_detail' pg.slug %}" class="kaya-footer-link">{{ pg.title }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Newsletter & Payments -->
+            <div class="col-lg-4 col-md-6">
+                <h6 class="kaya-footer-heading">Stay in the Loop</h6>
+                <p class="small mb-3" style="color:var(--kaya-muted);">
+                    Subscribe for early access to new handloom drops, weave stories, and festive offers.
+                </p>
+                <form method="post" action="{% url 'newsletter_subscribe' %}" id="footerNewsletterForm" class="mb-3">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="email" name="email" class="form-control bg-white border rounded-start-pill ps-3" placeholder="Enter your email address" required>
+                        <button class="btn btn-kaya rounded-end-pill px-4 fw-semibold" type="submit">Subscribe</button>
+                    </div>
+                </form>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-white text-dark border fw-medium px-2 py-1 d-inline-flex align-items-center gap-1"><i class="bi bi-shield-lock-fill text-success"></i>Razorpay</span>
+                    <span class="badge bg-white text-dark border fw-medium px-2 py-1 d-inline-flex align-items-center gap-1"><i class="bi bi-qr-code-scan text-primary"></i>UPI</span>
+                    <span class="badge bg-white text-dark border fw-medium px-2 py-1 d-inline-flex align-items-center gap-1"><i class="bi bi-credit-card-2-front text-dark"></i>Cards</span>
+                    <span class="badge bg-white text-dark border fw-medium px-2 py-1 d-inline-flex align-items-center gap-1"><i class="bi bi-cash-coin text-warning"></i>COD</span>
+                </div>
+                <small class="d-block" style="color:var(--kaya-muted);">
+                    <i class="bi bi-geo-alt me-1" style="color:var(--kaya-brand);"></i>{{ site_setting.address|default:"Badlapur (W), Thane" }}, {{ site_setting.city|default:"Maharashtra" }}
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="kaya-footer-bottom py-3">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <span>&copy; {% now "Y" %} {{ site_setting.site_title|default:"Kaya Fashion" }}. All Rights Reserved.</span>
+            <div class="d-flex align-items-center gap-3">
+                <a href="{% url 'shop' %}" class="text-decoration-none" style="color:#d8cfd2;">Shop</a>
+                <span>&bull;</span>
+                <a href="{% url 'contact-us' %}" class="text-decoration-none" style="color:#d8cfd2;">Support</a>
+                <span>&bull;</span>
+                <a href="{% url 'dashboard_home' %}" class="text-decoration-none" style="color:#f2c572;">Admin Portal</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="{% static 'js/jquery.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/script.js' %}"></script>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showToast(message, type = "success") {
+    const toast = document.getElementById("toast-notification");
+    const toastMessage = document.getElementById("toast-message");
+    if (!toast || !toastMessage) return;
+    toastMessage.textContent = message;
+    toast.className = "toast-notification show " + type;
+    clearTimeout(window.toastTimeout);
+    window.toastTimeout = setTimeout(function () {
+        toast.className = "toast-notification";
+    }, 3200);
+}
+
+const KAYA_COLOR_MAP = {
+    "deep plum": "#5d2142",
+    "plum": "#6a274c",
+    "maroon": "#7d1c32",
+    "wine": "#6d1b33",
+    "rani pink": "#d63384",
+    "royal blue": "#2246a8",
+    "navy blue": "#1d2d5c",
+    "rama green": "#0e6b62",
+    "deep green": "#164a32",
+    "mustard": "#d49b24",
+    "peach": "#f2a38a",
+    "gold": "#c99a49",
+};
+
+function applySwatchColors(scope) {
+    (scope || document).querySelectorAll(".js-color-dot[data-color]").forEach(function (dot) {
+        const raw = (dot.dataset.color || "").trim().toLowerCase();
+        dot.style.backgroundColor = KAYA_COLOR_MAP[raw] || raw.replace(/\s+/g, "") || "#7d2248";
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    applySwatchColors(document);
+
+    // Product Card Color Variant Selection (Home, Shop, Related)
+    document.addEventListener("click", function (e) {
+        const swatch = e.target.closest(".js-card-variant-swatch");
+        if (!swatch) return;
+        e.preventDefault();
+        const card = swatch.closest(".js-product-card");
+        if (!card) return;
+
+        card.querySelectorAll(".js-card-variant-swatch").forEach((s) => s.classList.remove("active"));
+        swatch.classList.add("active");
+
+        const vid = swatch.dataset.variantId || "";
+        const vSku = swatch.dataset.variantSku || "";
+        const vQty = parseInt(swatch.dataset.variantQty || "0", 10);
+        const vImg = swatch.dataset.variantImg || card.dataset.fallbackImg || "";
+        const baseProdUrl = card.dataset.productUrl || "";
+
+        const imgEl = card.querySelector(".js-card-main-img");
+        if (imgEl && vImg) imgEl.src = vImg;
+
+        const skuEl = card.querySelector(".js-card-sku");
+        if (skuEl && vSku) skuEl.textContent = "SKU: " + vSku;
+
+        if (baseProdUrl && vid) {
+            card.querySelectorAll(".js-card-link").forEach((a) => {
+                a.href = baseProdUrl + "?variant=" + encodeURIComponent(vid);
+            });
+        }
+
+        const isOos = isNaN(vQty) ? false : vQty <= 0;
+        const oosBadge = card.querySelector(".js-card-oos-badge");
+        if (oosBadge) oosBadge.classList.toggle("d-none", !isOos);
+
+        const addBtn = card.querySelector(".js-add-to-cart");
+        if (addBtn) {
+            addBtn.dataset.variantId = vid;
+            addBtn.disabled = isOos;
+            addBtn.classList.toggle("btn-kaya", !isOos);
+            addBtn.classList.toggle("btn-secondary", isOos);
+            addBtn.innerHTML = isOos ? "Out of Stock" : '<i class="bi bi-bag-plus me-1"></i> Add to Cart';
+        }
+    });
+
+    // Quick View Color Variant Selection
+    document.addEventListener("click", function (e) {
+        const qvBtn = e.target.closest(".js-qv-variant-btn");
+        if (!qvBtn) return;
+        e.preventDefault();
+        const root = qvBtn.closest(".js-quick-view-root");
+        if (!root) return;
+
+        root.querySelectorAll(".js-qv-variant-btn").forEach((b) => b.classList.remove("active"));
+        qvBtn.classList.add("active");
+
+        const vid = qvBtn.dataset.variantId || "";
+        const vSku = qvBtn.dataset.variantSku || "";
+        const vColor = qvBtn.dataset.variantColor || "";
+        const vQty = parseInt(qvBtn.dataset.variantQty || "0", 10);
+        const vImg = qvBtn.dataset.variantImg || root.dataset.fallbackImg || "";
+
+        const imgEl = root.querySelector("#qvMainImg");
+        if (imgEl && vImg) imgEl.src = vImg;
+        const skuEl = root.querySelector("#qvSelectedSku");
+        if (skuEl && vSku) skuEl.textContent = vSku;
+        const colorEl = root.querySelector("#qvSelectedColor");
+        if (colorEl && vColor) colorEl.textContent = vColor;
+        const vidInp = root.querySelector("#qvVariantInput");
+        if (vidInp) vidInp.value = vid;
+
+        const isOos = isNaN(vQty) ? false : vQty <= 0;
+        const oosBadge = root.querySelector("#qvOosBadge");
+        if (oosBadge) oosBadge.classList.toggle("d-none", !isOos);
+        const addBtn = root.querySelector("#qvAddBtn");
+        if (addBtn) {
+            addBtn.disabled = isOos;
+            addBtn.classList.toggle("btn-kaya", !isOos);
+            addBtn.classList.toggle("btn-secondary", isOos);
+            addBtn.textContent = isOos ? "Out of Stock" : "Add to Cart";
+        }
+        const fullLink = root.querySelector("#qvFullLink");
+        if (fullLink && fullLink.dataset.baseUrl && vid) {
+            fullLink.href = fullLink.dataset.baseUrl + "?variant=" + encodeURIComponent(vid);
+        }
+    });
+
+    document.querySelectorAll(".auto-dismiss-alert").forEach(function (alertEl) {
+        setTimeout(function () {
+            alertEl.classList.remove("show");
+            setTimeout(() => alertEl.remove(), 200);
+        }, 4000);
+    });
+
+    // Global Wishlist Toggle
+    document.addEventListener("click", async function (e) {
+        const btn = e.target.closest(".js-wishlist-toggle");
+        if (!btn) return;
+        e.preventDefault();
+        const url = btn.dataset.url;
+        try {
+            const resp = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken"),
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                credentials: "same-origin",
+            });
+            const data = await resp.json();
+            if (data.success) {
+                btn.classList.toggle("active", data.added);
+                const icon = btn.querySelector("i");
+                if (icon) {
+                    icon.className = data.added ? "bi bi-heart-fill" : "bi bi-heart";
+                }
+                const badge = document.getElementById("headerWishlistCount");
+                if (badge) badge.textContent = data.count;
+                showToast(data.message, "success");
+            }
+        } catch (err) {
+            showToast("Could not update wishlist.", "error");
+        }
+    });
+
+    // Global Quick View Modal
+    document.addEventListener("click", async function (e) {
+        const btn = e.target.closest(".js-quick-view");
+        if (!btn) return;
+        e.preventDefault();
+        const modalEl = document.getElementById("quickViewModal");
+        const bodyEl = document.getElementById("quickViewBody");
+        if (!modalEl || !bodyEl) return;
+        bodyEl.innerHTML = '<div class="p-5 text-center text-muted">Loading product preview...</div>';
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+        try {
+            const resp = await fetch(btn.dataset.url);
+            bodyEl.innerHTML = await resp.text();
+            applySwatchColors(bodyEl);
+        } catch (err) {
+            bodyEl.innerHTML = '<div class="p-4 text-danger text-center">Failed to load product preview.</div>';
+        }
+    });
+
+    // Global Mini-Cart Remove
+    document.addEventListener("click", async function (e) {
+        const btn = e.target.closest(".remove-cart-item");
+        if (!btn) return;
+        e.preventDefault();
+        const url = btn.dataset.url;
+        try {
+            const resp = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken"),
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                credentials: "same-origin",
+            });
+            const data = await resp.json();
+            if (data.success) {
+                showToast(data.message || "Item removed from cart.", "success");
+                setTimeout(() => window.location.reload(), 600);
+            }
+        } catch (err) {
+            showToast("Unable to remove item.", "error");
+        }
+    });
+
+    // Global AJAX Add to Cart
+    document.addEventListener("click", async function (e) {
+        const button = e.target.closest(".js-add-to-cart");
+        if (!button) return;
+        e.preventDefault();
+        const payload = new URLSearchParams();
+        payload.append("quantity", button.dataset.quantity || "1");
+        payload.append("ptype", "pdlist");
+        if (button.dataset.variantId) payload.append("variant_id", button.dataset.variantId);
+
+        button.disabled = true;
+        try {
+            const resp = await fetch(button.dataset.url, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken"),
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: payload.toString(),
+                credentials: "same-origin",
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.success) {
+                showToast(data.message || "Could not add to cart.", "error");
+                return;
+            }
+            const badge = document.getElementById("headerCartCount");
+            if (badge && data.cart_item_count !== undefined) badge.textContent = data.cart_item_count;
+            const miniMenu = document.getElementById("headerMiniCartMenu");
+            if (miniMenu && data.mini_cart_html !== undefined) {
+                miniMenu.innerHTML = data.mini_cart_html;
+                applySwatchColors(miniMenu);
+            }
+            showToast(data.message || "Added to cart!", "success");
+        } catch (err) {
+            showToast("Something went wrong.", "error");
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    // Footer Newsletter AJAX
+    const nlForm = document.getElementById("footerNewsletterForm");
+    if (nlForm) {
+        nlForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const formData = new FormData(nlForm);
+            try {
+                const resp = await fetch(nlForm.action, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": getCookie("csrftoken"),
+                        "X-Requested-With": "XMLHttpRequest",
+                    },
+                    body: formData,
+                    credentials: "same-origin",
+                });
+                const data = await resp.json();
+                showToast(data.message || "Subscribed!", data.success ? "success" : "error");
+                if (data.success) nlForm.reset();
+            } catch (err) {
+                showToast("Could not subscribe right now.", "error");
+            }
+        });
+    }
+});
+</script>

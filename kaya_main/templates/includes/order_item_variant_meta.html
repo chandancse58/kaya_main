@@ -1,0 +1,14 @@
+<div class="d-flex flex-wrap align-items-center gap-2 text-muted mt-1" style="font-size:0.76rem;">
+    {% if item.variant_color %}
+    <span class="d-inline-flex align-items-center gap-1">
+        {% if show_dot %}<span class="js-color-dot d-inline-block rounded-circle border" data-color="{{ item.variant_color }}" style="width:10px;height:10px;"></span>{% endif %}
+        <span>Color: <strong class="text-dark fw-medium">{{ item.variant_color }}</strong></span>
+    </span>
+    {% endif %}
+    {% if item.variant_size %}
+    <span>Size: <strong class="text-dark fw-medium">{{ item.variant_size }}</strong></span>
+    {% endif %}
+    {% if not hide_sku %}
+    <span>SKU: <code>{{ item.product_sku }}</code></span>
+    {% endif %}
+</div>

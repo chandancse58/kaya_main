@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Banner Carousel -->
+{% if banners %}
+<section class="position-relative overflow-hidden bg-light">
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+        {% if banners|length > 1 %}
+        <div class="carousel-indicators">
+            {% for banner in banners %}
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}" aria-label="Slide {{ forloop.counter }}"></button>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="carousel-inner">
+            {% for banner in banners %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                {% if banner.link %}<a href="{{ banner.link }}">{% endif %}
+                <img src="{{ banner.image.url }}" class="d-block w-100" alt="{{ banner.title|default:'Kaya Fashion Banner' }}" style="max-height:560px; object-fit:cover;">
+                {% if banner.link %}</a>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% if banners|length > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Trust Pillars -->
+<section class="py-4 border-bottom" style="background:var(--kaya-cream);">
+    <div class="container">
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column align-items-center">
+                    <i class="bi bi-award fs-4 mb-1" style="color:var(--kaya-brand);"></i>
+                    <strong class="small">Authentic Handlooms</strong>
+                    <small class="text-muted">Curated artisan weaves</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column align-items-center">
+                    <i class="bi bi-truck fs-4 mb-1" style="color:var(--kaya-brand);"></i>
+                    <strong class="small">Pan-India Delivery</strong>
+                    <small class="text-muted">Fast &amp; insured shipping</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column align-items-center">
+                    <i class="bi bi-shield-check fs-4 mb-1" style="color:var(--kaya-brand);"></i>
+                    <strong class="small">Secure Checkout</strong>
+                    <small class="text-muted">UPI, Cards &amp; COD available</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="d-flex flex-column align-items-center">
+                    <i class="bi bi-phone fs-4 mb-1" style="color:var(--kaya-brand);"></i>
+                    <strong class="small">OTP Quick Login</strong>
+                    <small class="text-muted">Seamless mobile sign in</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Shop by Collection -->
+{% with collection_list=home_categories|default:categories %}
+{% if collection_list %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-uppercase small fw-bold" style="color:var(--kaya-brand);letter-spacing:1.4px;">Curated Fabrics</span>
+                <h2 class="fw-bold mb-1" style="font-size:2.6rem;">Shop by Collection</h2>
+                <p class="text-muted mb-0">Handwoven silks, bridal weaves &amp; timeless drapes tailored for every occasion.</p>
+            </div>
+            <a href="{% url 'shop' %}" class="btn btn-outline-kaya rounded-pill px-4 py-2">
+                Explore All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for cat in collection_list|slice:":6" %}
+            <div class="col-6 col-md-4 col-lg-4">
+                <a href="{% url 'product_category_view' cat.slug %}" class="kaya-collection-card">
+                    {% if cat.thumbnail_image %}
+                    <img src="{{ cat.thumbnail_image.url }}" alt="{{ cat.name }}">
+                    {% elif cat.cover_image %}
+                    <img src="{{ cat.cover_image.url }}" alt="{{ cat.name }}">
+                    {% endif %}
+                    <div class="kaya-collection-overlay">
+                        <span class="kaya-collection-pill">
+                            {% if cat.active_product_count %}{{ cat.active_product_count }} Style{{ cat.active_product_count|pluralize }}{% else %}Curated Edit{% endif %}
+                        </span>
+                        <h3 class="kaya-collection-name">{{ cat.name }}</h3>
+                        <span class="kaya-collection-cta">
+                            Explore Collection <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endwith %}
+
+<!-- New Arrivals -->
+<section class="py-5" style="background:var(--kaya-cream);">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-uppercase small fw-bold" style="color:var(--kaya-brand);letter-spacing:1.2px;">Fresh Drops</span>
+            <h2 class="fw-bold mb-1" style="font-size:2.5rem;">New Arrivals</h2>
+            <p class="text-muted mb-0">Newly woven silhouettes crafted for festive &amp; everyday grace.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for product in new_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include "home/partials/product_card.html" with product=product %}
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4 text-muted">No new arrivals available right now.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Exclusive Lookbook Banners -->
+{% if exclusive_banners %}
+<section class="py-4">
+    <div class="container">
+        {% for exclusive in exclusive_banners %}
+        <div class="rounded-4 overflow-hidden shadow-sm mb-3">
+            {% if exclusive.link %}<a href="{{ exclusive.link }}">{% endif %}
+            <img src="{{ exclusive.image.url }}" alt="{{ exclusive.title|default:'Exclusive Collection' }}" class="w-100" style="max-height:420px; object-fit:cover;">
+            {% if exclusive.link %}</a>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Best Sellers -->
+{% if popular_products %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-uppercase small fw-bold" style="color:var(--kaya-brand);letter-spacing:1.2px;">Most Loved</span>
+            <h2 class="fw-bold mb-1" style="font-size:2.5rem;">Best Sellers</h2>
+            <p class="text-muted mb-0">Explore our most beloved silks and signature master craftsmanship.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for popular in popular_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include "home/partials/product_card.html" with product=popular %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Festival Banners -->
+{% if festival_banners %}
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4">
+            {% for festival in festival_banners %}
+            <div class="col-md-6">
+                <div class="rounded-4 overflow-hidden shadow-sm">
+                    {% if festival.link %}<a href="{{ festival.link }}">{% endif %}
+                    <img src="{{ festival.image.url }}" alt="{{ festival.title|default:'Festival Collection' }}" class="w-100" style="max-height:340px; object-fit:cover;">
+                    {% if festival.link %}</a>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Style Journal / Newsletters -->
+{% if newsletters %}
+<section class="py-5" style="background:var(--kaya-cream);">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-uppercase small fw-bold" style="color:var(--kaya-brand);letter-spacing:1.2px;">Editorial</span>
+            <h2 class="fw-bold mb-1" style="font-size:2.4rem;">Kaya Style Journal</h2>
+            <p class="text-muted mb-0">Draping guides, weave stories, and seasonal styling inspiration.</p>
+        </div>
+        <div class="row g-4">
+            {% for newsletter in newsletters %}
+            <div class="col-md-4">
+                <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100">
+                    {% if newsletter.image %}
+                    <img src="{{ newsletter.image.url }}" class="card-img-top" alt="{{ newsletter.title }}" style="height:220px; object-fit:cover;">
+                    {% endif %}
+                    <div class="card-body d-flex flex-column p-4">
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'newsletter_detail' newsletter.pk %}" class="text-dark text-decoration-none">{{ newsletter.title }}</a>
+                        </h5>
+                        <p class="text-muted small flex-grow-1">{{ newsletter.short_description|striptags|truncatechars:120 }}</p>
+                        <a href="{% url 'newsletter_detail' newsletter.pk %}" class="fw-semibold small text-decoration-none" style="color:var(--kaya-brand);">
+                            Read Story &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

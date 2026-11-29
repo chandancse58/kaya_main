@@ -1,0 +1,82 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Orders{% endblock %}
+{% block page_title %}Orders &amp; Fulfillment{% endblock %}
+{% block page_subtitle %}Track payments, update shipping status &amp; print invoices{% endblock %}
+
+{% block content %}
+<div class="card-panel">
+    <div class="card-panel-header">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="max-width:250px;" placeholder="Order #, mobile, email, tracking...">
+            <select name="order_status" class="form-select form-select-sm" style="max-width:170px;">
+                <option value="">All Order Status</option>
+                {% for val, label in order_status_choices %}
+                <option value="{{ val }}" {% if selected_order_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="payment_status" class="form-select form-select-sm" style="max-width:170px;">
+                <option value="">All Payment Status</option>
+                {% for val, label in payment_status_choices %}
+                <option value="{{ val }}" {% if selected_payment_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-kaya">Filter</button>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Order Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td class="fw-semibold">{{ o.order_number }}</td>
+                    <td><small class="text-muted">{{ o.created_at|date:"d M Y, H:i" }}</small></td>
+                    <td>
+                        {% if o.customer %}
+                            <div class="fw-medium">{{ o.customer.get_full_name|default:o.customer.username }}</div>
+                            <small class="text-muted">{{ o.customer.mobile }}</small>
+                        {% else %}
+                            <span class="text-muted">Guest</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ o.items.count }}</td>
+                    <td class="fw-semibold">₹{{ o.total_amount|floatformat:2 }}</td>
+                    <td>
+                        <span class="badge {% if o.payment_status == 'PAID' %}badge-soft-success{% elif o.payment_status == 'FAILED' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
+                            {{ o.payment_status }}
+                        </span>
+                        <small class="d-block text-muted">{{ o.payment_method_label }}</small>
+                    </td>
+                    <td>
+                        <span class="badge {% if o.order_status == 'DELIVERED' %}badge-soft-success{% elif o.order_status == 'CANCELLED' %}badge-soft-danger{% elif o.order_status == 'SHIPPED' %}badge-soft-info{% else %}badge-soft-secondary{% endif %}">
+                            {{ o.get_order_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'dashboard_order_detail' o.pk %}" class="btn btn-sm btn-outline-kaya">Manage</a>
+                        <a href="{% url 'dashboard_order_invoice' o.pk %}" target="_blank" class="btn btn-sm btn-light border" title="View / Print Invoice"><i class="bi bi-receipt"></i></a>
+                        <a href="{% url 'dashboard_order_invoice_download' o.pk %}" class="btn btn-sm btn-light border" title="Download Invoice PDF"><i class="bi bi-file-earmark-pdf text-danger"></i></a>
+                        <a href="{% url 'dashboard_order_label' o.pk %}" target="_blank" class="btn btn-sm btn-light border" title="View / Print Shipping Label"><i class="bi bi-upc-scan"></i></a>
+                        <a href="{% url 'dashboard_order_label_download' o.pk %}" class="btn btn-sm btn-light border" title="Download Label PDF"><i class="bi bi-box-seam text-dark"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No orders match the current filter.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

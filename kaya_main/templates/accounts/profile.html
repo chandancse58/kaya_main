@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}My Profile | Kaya Fashion{% endblock %}
+
+{% block content %}
+<section class="kaya-page-banner py-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="mb-0">My Account</h1>
+            <p class="text-muted small mb-0">+91 {{ customer.mobile }} • {{ customer.email }}</p>
+        </div>
+        <a href="{% url 'customer_orders' %}" class="btn btn-kaya btn-sm rounded-pill px-4">All My Orders</a>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Profile & Add Address -->
+            <div class="col-lg-5">
+                <div class="card border rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Personal Details</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_profile">
+                        <div class="mb-3"><label class="form-label small fw-semibold">First Name</label>{{ profile_form.first_name }}</div>
+                        <div class="mb-3"><label class="form-label small fw-semibold">Last Name</label>{{ profile_form.last_name }}</div>
+                        <div class="mb-3"><label class="form-label small fw-semibold">Email</label>{{ profile_form.email }}</div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Mobile Number</label>
+                            <input type="text" class="form-control bg-light" value="+91 {{ customer.mobile }}" disabled>
+                        </div>
+                        <button type="submit" class="btn btn-kaya rounded-pill px-4">Save Profile</button>
+                    </form>
+                </div>
+
+                <div class="card border rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Add New Address</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_address">
+                        <div class="mb-2"><label class="form-label small fw-semibold">Address*</label>{{ address_form.address_line }}</div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6"><label class="form-label small fw-semibold">City*</label>{{ address_form.city }}</div>
+                            <div class="col-md-6"><label class="form-label small fw-semibold">State*</label>{{ address_form.state }}</div>
+                        </div>
+                        <div class="mb-3"><label class="form-label small fw-semibold">PIN Code*</label>{{ address_form.pincode }}</div>
+                        <div class="form-check mb-3">{{ address_form.is_default }} <label class="form-check-label small">Set as default address</label></div>
+                        <button type="submit" class="btn btn-outline-kaya rounded-pill px-4">Add Address</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Saved Addresses & Recent Orders -->
+            <div class="col-lg-7">
+                <div class="card border rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Saved Addresses ({{ addresses.count }})</h5>
+                    <div class="row g-3">
+                        {% for addr in addresses %}
+                        <div class="col-md-6">
+                            <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between bg-light">
+                                <div>
+                                    {% if addr.is_default %}<span class="badge bg-success mb-2">Default</span>{% endif %}
+                                    <p class="small mb-1">{{ addr.address_line }}</p>
+                                    <p class="small text-muted mb-0">{{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</p>
+                                </div>
+                                <form method="post" action="{% url 'delete_customer_address' addr.pk %}" class="mt-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-xs btn-link text-danger p-0 small text-decoration-none">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-muted small">No addresses saved yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card border rounded-4 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Recent Orders</h5>
+                        <a href="{% url 'customer_orders' %}" class="small text-decoration-none" style="color:var(--kaya-brand);">View All &rarr;</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead>
+                                <tr><th>Order #</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                {% for o in recent_orders %}
+                                <tr>
+                                    <td class="fw-semibold">{{ o.order_number }}</td>
+                                    <td>{{ o.created_at|date:"d M Y" }}</td>
+                                    <td class="fw-semibold">₹{{ o.total_amount|floatformat:2 }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ o.get_order_status_display }}</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <a href="{% url 'customer_order_detail' o.pk %}" class="btn btn-sm btn-outline-kaya rounded-pill px-3">View</a>
+                                        <a href="{% url 'customer_order_invoice_download' o.pk %}" class="btn btn-sm btn-outline-dark rounded-pill px-3" title="Download Invoice PDF">
+                                            <i class="bi bi-download me-1"></i>Invoice
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center text-muted py-4">You haven't placed any orders yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

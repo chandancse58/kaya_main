@@ -1,0 +1,122 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Categories{% endblock %}
+{% block page_title %}Categories &amp; Subcategories{% endblock %}
+{% block page_subtitle %}Organize saree collections and catalog hierarchy{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Product Categories</h6>
+                <a href="{% url 'dashboard_category_add' %}" class="btn btn-sm btn-kaya"><i class="bi bi-plus-lg me-1"></i> Add Category</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Products</th>
+                            <th>Subcategories</th>
+                            <th>Active</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                        <tr class="{% if not cat.is_active %}table-secondary opacity-75{% endif %}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if cat.thumbnail_image %}
+                                    <img src="{{ cat.thumbnail_image.url }}" class="rounded border" style="width:40px;height:40px;object-fit:cover;">
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-semibold">{{ cat.name }}</div>
+                                        <small class="text-muted">/{{ cat.slug }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-soft-info">{{ cat.product_count }}</span></td>
+                            <td><span class="badge badge-soft-secondary">{{ cat.sub_count }}</span></td>
+                            <td>
+                                {% if cat.is_active %}
+                                <span class="badge badge-soft-success">Active</span>
+                                {% else %}
+                                <span class="badge badge-soft-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" action="{% url 'dashboard_category_toggle' cat.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm {% if cat.is_active %}btn-outline-secondary{% else %}btn-success{% endif %}">
+                                        {% if cat.is_active %}Hide{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <a href="{% url 'dashboard_category_edit' cat.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form method="post" action="{% url 'dashboard_category_delete' cat.pk %}" class="d-inline" onsubmit="return confirm('Delete category?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No categories found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h6 class="mb-0 fw-semibold">Subcategories</h6>
+                <a href="{% url 'dashboard_subcategory_add' %}" class="btn btn-sm btn-outline-kaya"><i class="bi bi-plus-lg me-1"></i> Add Subcategory</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Subcategory</th>
+                            <th>Parent</th>
+                            <th>Active</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in subcategories %}
+                        <tr class="{% if not sub.is_active %}table-secondary opacity-75{% endif %}">
+                            <td class="fw-medium">{{ sub.name }}</td>
+                            <td><small class="text-muted">{{ sub.category.name }}</small></td>
+                            <td>
+                                {% if sub.is_active %}
+                                <span class="badge badge-soft-success">Active</span>
+                                {% else %}
+                                <span class="badge badge-soft-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" action="{% url 'dashboard_subcategory_toggle' sub.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm {% if sub.is_active %}btn-outline-secondary{% else %}btn-success{% endif %}">
+                                        {% if sub.is_active %}Hide{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                                <a href="{% url 'dashboard_subcategory_edit' sub.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form method="post" action="{% url 'dashboard_subcategory_delete' sub.pk %}" class="d-inline" onsubmit="return confirm('Delete subcategory?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-4">No subcategories yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Coupons{% endblock %}
+{% block page_title %}Discount Coupons{% endblock %}
+{% block page_subtitle %}Create and manage promo codes for checkout{% endblock %}
+
+{% block content %}
+<div class="card-panel">
+    <div class="card-panel-header">
+        <h6 class="mb-0 fw-semibold">Active &amp; Scheduled Coupons</h6>
+        <a href="{% url 'dashboard_coupon_add' %}" class="btn btn-sm btn-kaya"><i class="bi bi-plus-lg me-1"></i> Create Coupon</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Discount</th>
+                    <th>Min Order</th>
+                    <th>Usage</th>
+                    <th>Validity</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for coupon in coupons %}
+                <tr>
+                    <td><code class="fw-bold fs-6">{{ coupon.code }}</code></td>
+                    <td>
+                        {% if coupon.discount_type == 'PERCENTAGE' %}{{ coupon.discount_value }}%{% else %}₹{{ coupon.discount_value }}{% endif %}
+                    </td>
+                    <td>₹{{ coupon.min_order_amount }}</td>
+                    <td>{{ coupon.used_count }} / {{ coupon.usage_limit|default:"∞" }}</td>
+                    <td><small class="text-muted">{{ coupon.start_date|date:"d M Y" }} - {{ coupon.end_date|date:"d M Y" }}</small></td>
+                    <td>
+                        <span class="badge {% if coupon.is_active %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">
+                            {% if coupon.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'dashboard_coupon_edit' coupon.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form method="post" action="{% url 'dashboard_coupon_delete' coupon.pk %}" class="d-inline" onsubmit="return confirm('Delete coupon?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No coupons created yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

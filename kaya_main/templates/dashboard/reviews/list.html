@@ -1,0 +1,51 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Reviews{% endblock %}
+{% block page_title %}Product Reviews{% endblock %}
+{% block page_subtitle %}Moderate customer feedback and star ratings{% endblock %}
+
+{% block content %}
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>Product</th><th>Reviewer</th><th>Rating</th><th>Comment</th><th>Active</th><th>Date</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for r in reviews %}
+                <tr class="{% if not r.is_active %}table-secondary opacity-75{% endif %}">
+                    <td class="fw-medium">{{ r.product.name|truncatechars:35 }}</td>
+                    <td>
+                        <div>{{ r.name }}</div>
+                        <small class="text-muted">{{ r.email }}</small>
+                    </td>
+                    <td><span class="badge badge-soft-warning">{{ r.rating }} ★</span></td>
+                    <td style="max-width:340px;"><small>{{ r.comment }}</small></td>
+                    <td>
+                        {% if r.is_active %}
+                        <span class="badge badge-soft-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-soft-danger">Hidden</span>
+                        {% endif %}
+                    </td>
+                    <td><small class="text-muted">{{ r.created_at|date:"d M Y" }}</small></td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" action="{% url 'dashboard_review_toggle' r.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if r.is_active %}btn-outline-secondary{% else %}btn-success{% endif %}">
+                                {% if r.is_active %}Hide{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'dashboard_review_delete' r.pk %}" class="d-inline" onsubmit="return confirm('Delete this review?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No reviews submitted yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

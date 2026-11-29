@@ -1,0 +1,31 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}{% if coupon %}Edit Coupon{% else %}Create Coupon{% endif %}{% endblock %}
+{% block page_title %}{% if coupon %}Edit Coupon{% else %}Create Coupon{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card-panel p-4" style="max-width: 720px;">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label small fw-semibold">Coupon Code*</label>{{ form.code }}</div>
+            <div class="col-md-6"><label class="form-label small fw-semibold">Discount Type*</label>{{ form.discount_type }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Discount Value*</label>{{ form.discount_value }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Min Order (₹)</label>{{ form.min_order_amount }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Max Discount Cap (₹)</label>{{ form.max_discount_amount }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Usage Limit</label>{{ form.usage_limit }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">Start Date*</label>{{ form.start_date }}</div>
+            <div class="col-md-4"><label class="form-label small fw-semibold">End Date*</label>{{ form.end_date }}</div>
+            <div class="col-12">
+                <div class="form-check">{{ form.is_active }} <label class="form-check-label small fw-semibold">Is Active</label></div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-kaya">Save Coupon</button>
+            <a href="{% url 'dashboard_coupons' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
