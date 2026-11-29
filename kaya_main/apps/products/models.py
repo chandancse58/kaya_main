@@ -339,7 +339,6 @@ class ProductVariant(models.Model):
 
     class Meta:
         db_table = 'product_variants'
-        managed = False
         verbose_name = 'Product Variant'
         verbose_name_plural = 'Product Variants'
         ordering = ['id']

@@ -12,7 +12,6 @@ class ContactMessage(models.Model):
 
     class Meta:
         db_table = "contact_messages"
-        managed = False
         ordering = ["-created_at"]
 
     def __str__(self):

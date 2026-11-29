@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name='productvariant',
-            options={'managed': False, 'ordering': ['id'], 'verbose_name': 'Product Variant', 'verbose_name_plural': 'Product Variants'},
+            options={'ordering': ['id'], 'verbose_name': 'Product Variant', 'verbose_name_plural': 'Product Variants'},
         ),
         migrations.CreateModel(
             name='Review',

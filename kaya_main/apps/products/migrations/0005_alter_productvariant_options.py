@@ -12,6 +12,6 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name='productvariant',
-            options={'managed': False},
+            options={},
         ),
     ]

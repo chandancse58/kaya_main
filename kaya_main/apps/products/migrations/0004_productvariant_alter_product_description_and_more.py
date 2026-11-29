@@ -21,13 +21,14 @@ class Migration(migrations.Migration):
                 ('color', models.CharField(blank=True, max_length=50, null=True, verbose_name='Color')),
                 ('is_active', models.BooleanField(default=True, verbose_name='Is Active')),
                 ('quantity', models.PositiveIntegerField(default=0, verbose_name='Stock Quantity')),
+                ('category', models.ForeignKey(db_column='category', on_delete=django.db.models.deletion.PROTECT, related_name='variants', to='products.productcategory', verbose_name='Category')),
+                ('product', models.ForeignKey(db_column='product_id', on_delete=django.db.models.deletion.PROTECT, related_name='variants', to='products.product', verbose_name='Product')),
             ],
             options={
                 'verbose_name': 'Product Variant',
                 'verbose_name_plural': 'Product Variants',
                 'db_table': 'product_variants',
                 'ordering': ['id'],
-                'managed': False,
             },
         ),
         migrations.AlterField(

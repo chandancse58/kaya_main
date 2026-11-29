@@ -26,7 +26,6 @@ class Migration(migrations.Migration):
             options={
                 'db_table': 'contact_messages',
                 'ordering': ['-created_at'],
-                'managed': False,
             },
         ),
     ]

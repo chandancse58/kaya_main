@@ -57100,3 +57100,233 @@ INFO 2026-11-29 11:14:44,402 basehttp "GET /media/images/categories/thumbnails/f
 INFO 2026-11-29 11:14:44,416 basehttp "GET /media/images/categories/thumbnails/51d5b845-e985-450c-988b-e5b88c597892.png HTTP/1.1" 200 2412654
 INFO 2026-11-29 11:14:44,419 basehttp "GET /static/images/kaya/logo-header.png HTTP/1.1" 304 0
 INFO 2026-11-29 11:14:44,526 basehttp "GET /static/images/kaya/favicon_io/favicon.ico HTTP/1.1" 304 0
+INFO 2026-11-29 17:51:33,396 autoreload Watching for file changes with StatReloader
+INFO 2026-11-29 17:51:50,645 basehttp "GET / HTTP/1.1" 200 97232
+INFO 2026-11-29 17:51:51,071 basehttp "GET /static/css/font-awesome.min.css HTTP/1.1" 200 29027
+INFO 2026-11-29 17:51:51,109 basehttp "GET /static/css/slick.css HTTP/1.1" 200 1846
+INFO 2026-11-29 17:51:51,126 basehttp "GET /static/css/animate.css HTTP/1.1" 200 80360
+INFO 2026-11-29 17:51:51,142 basehttp "GET /static/css/slick-theme.css HTTP/1.1" 200 3362
+INFO 2026-11-29 17:51:51,176 basehttp "GET /static/css/style.css HTTP/1.1" 200 227763
+INFO 2026-11-29 17:51:51,177 basehttp "GET /static/css/themify-icons.css HTTP/1.1" 200 17501
+INFO 2026-11-29 17:51:51,178 basehttp "GET /static/css/flaticon.css HTTP/1.1" 200 2039
+INFO 2026-11-29 17:51:51,211 basehttp "GET /static/css/owl.carousel.css HTTP/1.1" 200 4830
+INFO 2026-11-29 17:51:51,272 basehttp "GET /static/css/bootstrap.min.css HTTP/1.1" 200 155637
+INFO 2026-11-29 17:51:51,280 basehttp "GET /static/images/kaya/logo-mobile.png HTTP/1.1" 200 500631
+INFO 2026-11-29 17:51:51,326 basehttp "GET /static/js/jquery.min.js HTTP/1.1" 200 89501
+INFO 2026-11-29 17:51:51,389 basehttp "GET /media/images/categories/thumbnails/f683a267-6628-414a-9687-e8924081b94d.png HTTP/1.1" 200 2584034
+INFO 2026-11-29 17:51:51,392 basehttp "GET /media/images/site/banners/b3.png HTTP/1.1" 200 2299045
+INFO 2026-11-29 17:51:51,402 basehttp "GET /media/images/site/banners/diwali-banner.png HTTP/1.1" 200 2260755
+INFO 2026-11-29 17:51:51,404 basehttp "GET /static/js/script.js HTTP/1.1" 200 29505
+INFO 2026-11-29 17:51:51,408 basehttp "GET /media/images/site/banners/b2.png HTTP/1.1" 200 2252174
+INFO 2026-11-29 17:51:51,426 basehttp "GET /static/js/bootstrap.bundle.min.js HTTP/1.1" 200 78754
+INFO 2026-11-29 17:51:51,488 basehttp "GET /media/images/categories/thumbnails/maroon-main.png HTTP/1.1" 200 2341256
+INFO 2026-11-29 17:51:51,490 basehttp "GET /media/images/categories/thumbnails/51d5b845-e985-450c-988b-e5b88c597892.png HTTP/1.1" 200 2412654
+INFO 2026-11-29 17:51:51,501 basehttp "GET /media/images/categories/thumbnails/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 200 2292798
+INFO 2026-11-29 17:51:51,504 basehttp "GET /media/images/categories/thumbnails/Image-3.png HTTP/1.1" 200 2767416
+INFO 2026-11-29 17:51:51,732 basehttp "GET /media/images/products/images/yellow.png HTTP/1.1" 200 2348072
+INFO 2026-11-29 17:51:51,738 basehttp "GET /media/images/products/gallery/product_georgette-saree-styles-like-heavy-border-work-designer/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 200 2292798
+INFO 2026-11-29 17:51:51,744 basehttp "GET /media/images/categories/thumbnails/img4.png HTTP/1.1" 200 2394981
+INFO 2026-11-29 17:51:51,746 basehttp "GET /media/images/products/images/Image-4.png HTTP/1.1" 200 2714936
+INFO 2026-11-29 17:51:51,749 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/blouse-red.png HTTP/1.1" 200 2473427
+INFO 2026-11-29 17:51:51,757 basehttp "GET /media/images/site/banners/exclusive-banner.png HTTP/1.1" 200 1979488
+INFO 2026-11-29 17:51:51,833 basehttp "GET /media/images/site/banners/Gemini_Generated_Image_nt2whfnt2whfnt2w.png HTTP/1.1" 200 2224759
+INFO 2026-11-29 17:51:51,879 basehttp "GET /media/images/site/banners/1.jpg HTTP/1.1" 200 190133
+INFO 2026-11-29 17:51:51,906 basehttp "GET /media/newsletters/images/blog_images_1_d31c7d3b-dd5c-4257-8814-9d95daceb809.webp HTTP/1.1" 200 75860
+INFO 2026-11-29 17:51:51,907 basehttp "GET /media/newsletters/images/news-5.webp HTTP/1.1" 200 48226
+INFO 2026-11-29 17:51:51,909 basehttp "GET /media/newsletters/images/Sarees_Under_2000_That_Look_Like_You_Spent_10_000_d49deeb6-6c46-4f29_GXOso5N.webp HTTP/1.1" 200 45416
+INFO 2026-11-29 17:51:51,962 basehttp "GET /static/images/kaya/logo-header.png HTTP/1.1" 200 1339365
+INFO 2026-11-29 17:51:52,078 basehttp "GET /static/images/kaya/favicon_io/favicon.png HTTP/1.1" 200 28822
+INFO 2026-11-29 17:51:52,175 basehttp "GET /static/images/kaya/favicon_io/favicon.ico HTTP/1.1" 200 11001
+INFO 2026-11-29 17:51:57,365 basehttp "GET /products/category/handloom-sarees/ HTTP/1.1" 200 61097
+INFO 2026-11-29 17:51:59,508 basehttp "GET /media/images/products/gallery/product_georgette-saree-styles-like-heavy-border-work-designer/2b5cacf8-99d7-4a47-9670-e93a41ddaf55.jfif HTTP/1.1" 200 150059
+INFO 2026-11-29 17:52:00,299 basehttp "GET /media/images/products/gallery/product_georgette-saree-styles-like-heavy-border-work-designer/2ed0a980-3fd0-4a56-8f18-7817a70cbb25.png HTTP/1.1" 200 1866008
+INFO 2026-11-29 17:52:22,259 basehttp "GET / HTTP/1.1" 200 96009
+INFO 2026-11-29 17:52:22,299 basehttp "GET /static/css/themify-icons.css HTTP/1.1" 200 17501
+INFO 2026-11-29 17:52:22,302 basehttp "GET /static/css/font-awesome.min.css HTTP/1.1" 200 29027
+INFO 2026-11-29 17:52:22,321 basehttp "GET /static/css/flaticon.css HTTP/1.1" 200 2039
+INFO 2026-11-29 17:52:22,323 basehttp "GET /static/css/bootstrap.min.css HTTP/1.1" 200 155637
+INFO 2026-11-29 17:52:22,379 basehttp "GET /static/css/animate.css HTTP/1.1" 200 80360
+INFO 2026-11-29 17:52:22,406 basehttp "GET /static/css/owl.carousel.css HTTP/1.1" 200 4830
+INFO 2026-11-29 17:52:22,415 basehttp "GET /static/css/slick.css HTTP/1.1" 200 1846
+INFO 2026-11-29 17:52:22,418 basehttp "GET /static/css/slick-theme.css HTTP/1.1" 200 3362
+INFO 2026-11-29 17:52:22,435 basehttp "GET /static/css/style.css HTTP/1.1" 200 227763
+INFO 2026-11-29 17:52:22,440 basehttp "GET /static/js/jquery.min.js HTTP/1.1" 200 89501
+INFO 2026-11-29 17:52:22,456 basehttp "GET /static/images/kaya/logo-mobile.png HTTP/1.1" 200 500631
+INFO 2026-11-29 17:52:22,471 basehttp "GET /media/images/site/banners/diwali-banner.png HTTP/1.1" 200 2260755
+INFO 2026-11-29 17:52:22,535 basehttp "GET /media/images/site/banners/b3.png HTTP/1.1" 200 2299045
+INFO 2026-11-29 17:52:22,561 basehttp "GET /media/images/site/banners/b2.png HTTP/1.1" 200 2252174
+INFO 2026-11-29 17:52:22,578 basehttp "GET /static/js/bootstrap.bundle.min.js HTTP/1.1" 200 78754
+INFO 2026-11-29 17:52:22,611 basehttp "GET /static/js/script.js HTTP/1.1" 200 29505
+INFO 2026-11-29 17:52:23,127 basehttp "GET /media/images/categories/thumbnails/img4.png HTTP/1.1" 304 0
+INFO 2026-11-29 17:52:23,266 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/blouse-red.png HTTP/1.1" 304 0
+INFO 2026-11-29 17:52:23,276 basehttp "GET /media/images/products/gallery/product_georgette-saree-styles-like-heavy-border-work-designer/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 304 0
+INFO 2026-11-29 17:52:23,374 basehttp "GET /media/images/site/banners/exclusive-banner.png HTTP/1.1" 200 1979488
+INFO 2026-11-29 17:52:23,410 basehttp "GET /media/images/site/banners/Gemini_Generated_Image_nt2whfnt2whfnt2w.png HTTP/1.1" 200 2224759
+INFO 2026-11-29 17:52:23,430 basehttp "GET /media/images/site/banners/1.jpg HTTP/1.1" 200 190133
+INFO 2026-11-29 17:52:23,487 basehttp "GET /static/images/kaya/logo-header.png HTTP/1.1" 200 1339365
+WARNING 2026-11-29 17:52:28,158 log Not Found: /kfadmin
+WARNING 2026-11-29 17:52:28,159 basehttp "GET /kfadmin HTTP/1.1" 404 6069
+WARNING 2026-11-29 17:52:28,242 log Not Found: /favicon.ico
+WARNING 2026-11-29 17:52:28,243 basehttp "GET /favicon.ico HTTP/1.1" 404 6081
+INFO 2026-11-29 17:52:34,976 basehttp "GET /kyadmin HTTP/1.1" 301 0
+INFO 2026-11-29 17:52:35,140 basehttp "GET /kyadmin/ HTTP/1.1" 200 33899
+INFO 2026-11-29 17:52:35,209 basehttp "GET /static/images/kaya/favicon_io/site.webmanifest HTTP/1.1" 200 436
+INFO 2026-11-29 17:52:35,556 basehttp "GET /static/images/kaya/favicon_io/favicon.png HTTP/1.1" 200 28822
+INFO 2026-11-29 17:52:35,561 basehttp "GET /static/images/kaya/favicon_io/favicon.ico HTTP/1.1" 304 0
+INFO 2026-11-29 17:52:40,717 basehttp "GET /kyadmin/products/ HTTP/1.1" 200 41209
+INFO 2026-11-29 17:52:40,732 basehttp "GET /media/images/products/images/wht.png HTTP/1.1" 304 0
+INFO 2026-11-29 17:52:43,403 basehttp "GET /kyadmin/products/add/ HTTP/1.1" 200 45295
+INFO 2026-11-29 18:07:11,633 autoreload Watching for file changes with StatReloader
+INFO 2026-11-29 18:07:16,653 basehttp "GET / HTTP/1.1" 200 97232
+INFO 2026-11-29 18:07:16,999 basehttp "GET /media/images/site/banners/b3.png HTTP/1.1" 200 2299045
+INFO 2026-11-29 18:07:17,021 basehttp "GET /media/images/categories/thumbnails/maroon-main.png HTTP/1.1" 200 2341256
+INFO 2026-11-29 18:07:17,062 basehttp "GET /media/images/categories/thumbnails/Image-3.png HTTP/1.1" 200 2767416
+INFO 2026-11-29 18:07:17,110 basehttp "GET /media/images/site/banners/diwali-banner.png HTTP/1.1" 200 2260755
+INFO 2026-11-29 18:07:17,119 basehttp "GET /media/images/categories/thumbnails/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 200 2292798
+INFO 2026-11-29 18:07:17,150 basehttp "GET /media/images/categories/thumbnails/51d5b845-e985-450c-988b-e5b88c597892.png HTTP/1.1" 200 2412654
+INFO 2026-11-29 18:07:17,176 basehttp "GET /media/images/categories/thumbnails/img4.png HTTP/1.1" 200 2394981
+INFO 2026-11-29 18:07:17,198 basehttp "GET /static/images/kaya/logo-mobile.png HTTP/1.1" 200 500631
+INFO 2026-11-29 18:07:17,199 basehttp "GET /media/images/categories/thumbnails/f683a267-6628-414a-9687-e8924081b94d.png HTTP/1.1" 200 2584034
+INFO 2026-11-29 18:07:17,212 basehttp "GET /media/images/site/banners/b2.png HTTP/1.1" 200 2252174
+INFO 2026-11-29 18:07:17,245 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/blouse-red.png HTTP/1.1" 200 2473427
+INFO 2026-11-29 18:07:17,325 basehttp "GET /media/images/products/images/yellow.png HTTP/1.1" 200 2348072
+INFO 2026-11-29 18:07:17,335 basehttp "GET /media/images/products/images/Image-4.png HTTP/1.1" 200 2714936
+INFO 2026-11-29 18:07:17,340 basehttp "GET /media/images/site/banners/exclusive-banner.png HTTP/1.1" 200 1979488
+INFO 2026-11-29 18:07:17,350 basehttp "GET /media/images/site/banners/1.jpg HTTP/1.1" 200 190133
+INFO 2026-11-29 18:07:17,359 basehttp "GET /media/newsletters/images/news-5.webp HTTP/1.1" 200 48226
+INFO 2026-11-29 18:07:17,371 basehttp "GET /media/images/site/banners/Gemini_Generated_Image_nt2whfnt2whfnt2w.png HTTP/1.1" 200 2224759
+INFO 2026-11-29 18:07:17,384 basehttp "GET /media/newsletters/images/blog_images_1_d31c7d3b-dd5c-4257-8814-9d95daceb809.webp HTTP/1.1" 200 75860
+INFO 2026-11-29 18:07:17,386 basehttp "GET /media/newsletters/images/Sarees_Under_2000_That_Look_Like_You_Spent_10_000_d49deeb6-6c46-4f29_GXOso5N.webp HTTP/1.1" 200 45416
+INFO 2026-11-29 18:07:17,477 basehttp "GET /static/images/kaya/favicon_io/favicon.png HTTP/1.1" 200 28822
+INFO 2026-11-29 18:07:17,483 basehttp "GET /static/images/kaya/favicon_io/favicon.ico HTTP/1.1" 200 11001
+INFO 2026-11-29 18:10:04,755 autoreload D:\myproject\kaya_main\apps\products\models.py changed, reloading.
+INFO 2026-11-29 18:10:05,641 autoreload Watching for file changes with StatReloader
+INFO 2026-11-29 18:10:13,234 autoreload D:\myproject\kaya_main\apps\products\migrations\0004_productvariant_alter_product_description_and_more.py changed, reloading.
+INFO 2026-11-29 18:10:14,159 autoreload Watching for file changes with StatReloader
+INFO 2026-11-29 18:10:19,750 autoreload D:\myproject\kaya_main\apps\products\migrations\0006_alter_productvariant_options_review.py changed, reloading.
+INFO 2026-11-29 18:10:20,649 autoreload Watching for file changes with StatReloader
+INFO 2026-11-29 18:10:25,177 autoreload D:\myproject\kaya_main\apps\wishlist\models.py changed, reloading.
+INFO 2026-11-29 18:10:26,415 autoreload Watching for file changes with StatReloader
+INFO 2026-11-29 18:10:30,997 autoreload D:\myproject\kaya_main\apps\contact\models.py changed, reloading.
+INFO 2026-11-29 18:10:33,448 autoreload Watching for file changes with StatReloader
+WARNING 2026-11-29 18:11:16,725 log Not Found: /dashboard/
+WARNING 2026-11-29 18:11:19,335 log Not Found: /product/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:19,337 log Not Found: /product/royal-kanjivaram-saree-2/quick-view/
+WARNING 2026-11-29 18:11:19,343 log Not Found: /cart/add/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:19,347 log Not Found: /wishlist/toggle/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:19,530 log Not Found: /products/category/banarasi-silk/
+WARNING 2026-11-29 18:11:19,532 log Not Found: /product/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:19,620 log Bad Request: /cart/add/royal-kanjivaram-saree-2/
+INFO 2026-11-29 18:11:20,197 sms_service DEV OTP generated for +919876543211: 938178
+WARNING 2026-11-29 18:11:20,885 log Not Found: /accounts/orders/1/invoice/
+INFO 2026-11-29 18:11:20,947 sms_service DEV OTP generated for +919876543212: 234072
+WARNING 2026-11-29 18:11:21,466 log Bad Request: /cart/add/limited-patola-silk/
+WARNING 2026-11-29 18:11:25,670 log Not Found: /dashboard/
+WARNING 2026-11-29 18:11:26,806 log Not Found: /product/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:26,808 log Not Found: /product/royal-kanjivaram-saree-2/quick-view/
+WARNING 2026-11-29 18:11:26,810 log Not Found: /cart/add/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:26,812 log Not Found: /wishlist/toggle/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:26,960 log Not Found: /products/category/banarasi-silk/
+WARNING 2026-11-29 18:11:26,964 log Not Found: /product/royal-kanjivaram-saree-2/
+WARNING 2026-11-29 18:11:27,031 log Bad Request: /cart/add/royal-kanjivaram-saree-2/
+INFO 2026-11-29 18:11:27,374 sms_service DEV OTP generated for +919876543211: 626244
+WARNING 2026-11-29 18:11:27,920 log Not Found: /accounts/orders/1/invoice/
+INFO 2026-11-29 18:11:27,947 sms_service DEV OTP generated for +919876543212: 374678
+WARNING 2026-11-29 18:11:28,271 log Bad Request: /cart/add/limited-patola-silk/
+INFO 2026-11-29 18:12:22,304 basehttp "GET / HTTP/1.1" 200 97232
+INFO 2026-11-29 18:12:22,604 basehttp "GET /static/css/bootstrap.min.css HTTP/1.1" 200 155637
+INFO 2026-11-29 18:12:22,607 basehttp "GET /static/css/slick.css HTTP/1.1" 200 1846
+INFO 2026-11-29 18:12:22,610 basehttp "GET /static/css/slick-theme.css HTTP/1.1" 200 3362
+INFO 2026-11-29 18:12:22,618 basehttp "GET /static/css/style.css HTTP/1.1" 200 227763
+INFO 2026-11-29 18:12:22,647 basehttp "GET /static/css/themify-icons.css HTTP/1.1" 200 17501
+INFO 2026-11-29 18:12:22,653 basehttp "GET /static/js/jquery.min.js HTTP/1.1" 200 89501
+INFO 2026-11-29 18:12:22,675 basehttp "GET /static/images/kaya/logo-mobile.png HTTP/1.1" 200 500631
+INFO 2026-11-29 18:12:22,711 basehttp "GET /static/css/owl.carousel.css HTTP/1.1" 200 4830
+INFO 2026-11-29 18:12:22,766 basehttp "GET /static/css/animate.css HTTP/1.1" 200 80360
+INFO 2026-11-29 18:12:22,780 basehttp "GET /media/images/site/banners/diwali-banner.png HTTP/1.1" 200 2260755
+INFO 2026-11-29 18:12:22,780 basehttp "GET /static/css/font-awesome.min.css HTTP/1.1" 200 29027
+INFO 2026-11-29 18:12:22,804 basehttp "GET /static/css/flaticon.css HTTP/1.1" 200 2039
+INFO 2026-11-29 18:12:22,814 basehttp "GET /static/js/script.js HTTP/1.1" 200 29505
+INFO 2026-11-29 18:12:22,826 basehttp "GET /media/images/site/banners/b3.png HTTP/1.1" 200 2299045
+INFO 2026-11-29 18:12:22,828 basehttp "GET /static/js/bootstrap.bundle.min.js HTTP/1.1" 200 78754
+INFO 2026-11-29 18:12:22,928 basehttp "GET /media/images/site/banners/b2.png HTTP/1.1" 200 2252174
+INFO 2026-11-29 18:12:22,939 basehttp "GET /media/images/categories/thumbnails/51d5b845-e985-450c-988b-e5b88c597892.png HTTP/1.1" 200 2412654
+INFO 2026-11-29 18:12:22,966 basehttp "GET /media/images/categories/thumbnails/f683a267-6628-414a-9687-e8924081b94d.png HTTP/1.1" 200 2584034
+INFO 2026-11-29 18:12:22,982 basehttp "GET /media/images/categories/thumbnails/maroon-main.png HTTP/1.1" 200 2341256
+INFO 2026-11-29 18:12:22,995 basehttp "GET /media/images/categories/thumbnails/Image-3.png HTTP/1.1" 200 2767416
+INFO 2026-11-29 18:12:23,030 basehttp "GET /media/images/categories/thumbnails/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 200 2292798
+INFO 2026-11-29 18:12:23,064 basehttp "GET /media/images/categories/thumbnails/img4.png HTTP/1.1" 200 2394981
+INFO 2026-11-29 18:12:23,114 basehttp "GET /media/images/products/gallery/product_georgette-saree-styles-like-heavy-border-work-designer/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 200 2292798
+INFO 2026-11-29 18:12:23,116 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/blouse-red.png HTTP/1.1" 200 2473427
+INFO 2026-11-29 18:12:23,149 basehttp "GET /media/images/products/images/yellow.png HTTP/1.1" 200 2348072
+INFO 2026-11-29 18:12:23,242 basehttp "GET /media/images/products/images/Image-4.png HTTP/1.1" 200 2714936
+INFO 2026-11-29 18:12:23,331 basehttp "GET /media/images/site/banners/exclusive-banner.png HTTP/1.1" 200 1979488
+INFO 2026-11-29 18:12:23,434 basehttp "GET /media/images/site/banners/1.jpg HTTP/1.1" 200 190133
+INFO 2026-11-29 18:12:23,495 basehttp "GET /media/newsletters/images/news-5.webp HTTP/1.1" 200 48226
+INFO 2026-11-29 18:12:23,537 basehttp "GET /media/images/site/banners/Gemini_Generated_Image_nt2whfnt2whfnt2w.png HTTP/1.1" 200 2224759
+INFO 2026-11-29 18:12:23,542 basehttp "GET /media/newsletters/images/blog_images_1_d31c7d3b-dd5c-4257-8814-9d95daceb809.webp HTTP/1.1" 200 75860
+INFO 2026-11-29 18:12:23,563 basehttp "GET /media/newsletters/images/Sarees_Under_2000_That_Look_Like_You_Spent_10_000_d49deeb6-6c46-4f29_GXOso5N.webp HTTP/1.1" 200 45416
+INFO 2026-11-29 18:12:23,581 basehttp "GET /static/images/kaya/logo-header.png HTTP/1.1" 200 1339365
+INFO 2026-11-29 18:12:23,640 basehttp "GET / HTTP/1.1" 200 97232
+INFO 2026-11-29 18:12:23,670 basehttp "GET /static/css/themify-icons.css HTTP/1.1" 200 17501
+INFO 2026-11-29 18:12:23,671 basehttp "GET /static/css/flaticon.css HTTP/1.1" 200 2039
+INFO 2026-11-29 18:12:23,673 basehttp "GET /static/css/font-awesome.min.css HTTP/1.1" 200 29027
+INFO 2026-11-29 18:12:23,674 basehttp "GET /static/css/bootstrap.min.css HTTP/1.1" 200 155637
+INFO 2026-11-29 18:12:23,685 basehttp "GET /static/css/style.css HTTP/1.1" 200 227763
+INFO 2026-11-29 18:12:23,689 basehttp "GET /static/images/kaya/logo-mobile.png HTTP/1.1" 200 500631
+INFO 2026-11-29 18:12:23,696 basehttp "GET /static/css/slick.css HTTP/1.1" 200 1846
+INFO 2026-11-29 18:12:23,699 basehttp "GET /static/css/animate.css HTTP/1.1" 200 80360
+INFO 2026-11-29 18:12:23,699 basehttp "GET /static/css/slick-theme.css HTTP/1.1" 200 3362
+INFO 2026-11-29 18:12:23,701 basehttp "GET /static/css/owl.carousel.css HTTP/1.1" 200 4830
+INFO 2026-11-29 18:12:23,701 basehttp "GET /static/js/jquery.min.js HTTP/1.1" 200 89501
+INFO 2026-11-29 18:12:23,706 basehttp "GET /static/js/bootstrap.bundle.min.js HTTP/1.1" 200 78754
+INFO 2026-11-29 18:12:23,716 basehttp "GET /static/js/script.js HTTP/1.1" 200 29505
+INFO 2026-11-29 18:12:23,745 basehttp "GET /media/images/site/banners/diwali-banner.png HTTP/1.1" 200 2260755
+INFO 2026-11-29 18:12:23,759 basehttp "GET /media/images/site/banners/b3.png HTTP/1.1" 200 2299045
+INFO 2026-11-29 18:12:23,763 basehttp "GET /media/images/site/banners/b2.png HTTP/1.1" 200 2252174
+INFO 2026-11-29 18:12:23,764 basehttp "GET /media/images/categories/thumbnails/51d5b845-e985-450c-988b-e5b88c597892.png HTTP/1.1" 200 2412654
+INFO 2026-11-29 18:12:23,769 basehttp "GET /media/images/categories/thumbnails/f683a267-6628-414a-9687-e8924081b94d.png HTTP/1.1" 200 2584034
+INFO 2026-11-29 18:12:23,796 basehttp "GET /media/images/categories/thumbnails/maroon-main.png HTTP/1.1" 200 2341256
+INFO 2026-11-29 18:12:23,860 basehttp "GET /media/images/categories/thumbnails/Image-3.png HTTP/1.1" 200 2767416
+INFO 2026-11-29 18:12:23,901 basehttp "GET /media/images/categories/thumbnails/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 200 2292798
+INFO 2026-11-29 18:12:23,911 basehttp "GET /media/images/categories/thumbnails/img4.png HTTP/1.1" 200 2394981
+INFO 2026-11-29 18:12:23,925 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/blouse-red.png HTTP/1.1" 200 2473427
+INFO 2026-11-29 18:12:23,968 basehttp "GET /media/images/products/gallery/product_georgette-saree-styles-like-heavy-border-work-designer/1dd84c1f-5ca5-4f4a-9647-bf7f0e8d3971.png HTTP/1.1" 200 2292798
+INFO 2026-11-29 18:12:23,971 basehttp "GET /media/images/products/images/yellow.png HTTP/1.1" 200 2348072
+INFO 2026-11-29 18:12:24,022 basehttp "GET /media/images/products/images/Image-4.png HTTP/1.1" 200 2714936
+INFO 2026-11-29 18:12:24,024 basehttp "GET /media/images/site/banners/exclusive-banner.png HTTP/1.1" 200 1979488
+INFO 2026-11-29 18:12:24,047 basehttp "GET /media/images/site/banners/Gemini_Generated_Image_nt2whfnt2whfnt2w.png HTTP/1.1" 200 2224759
+INFO 2026-11-29 18:12:24,057 basehttp "GET /media/images/site/banners/1.jpg HTTP/1.1" 200 190133
+INFO 2026-11-29 18:12:24,078 basehttp "GET /media/newsletters/images/news-5.webp HTTP/1.1" 200 48226
+INFO 2026-11-29 18:12:24,089 basehttp "GET /media/newsletters/images/blog_images_1_d31c7d3b-dd5c-4257-8814-9d95daceb809.webp HTTP/1.1" 200 75860
+INFO 2026-11-29 18:12:24,099 basehttp "GET /media/newsletters/images/Sarees_Under_2000_That_Look_Like_You_Spent_10_000_d49deeb6-6c46-4f29_GXOso5N.webp HTTP/1.1" 200 45416
+INFO 2026-11-29 18:12:24,110 basehttp "GET /static/images/kaya/logo-header.png HTTP/1.1" 200 1339365
+INFO 2026-11-29 18:12:24,286 basehttp "GET /static/images/kaya/favicon_io/favicon.png HTTP/1.1" 200 28822
+INFO 2026-11-29 18:12:24,296 basehttp "GET /static/images/kaya/favicon_io/favicon.ico HTTP/1.1" 200 11001
+INFO 2026-11-29 18:12:29,798 basehttp "GET /kyadmin/products/add/ HTTP/1.1" 200 45295
+INFO 2026-11-29 18:12:29,844 basehttp "GET /static/images/kaya/favicon_io/site.webmanifest HTTP/1.1" 200 436
+INFO 2026-11-29 18:12:29,849 basehttp "GET /static/ckeditor/ckeditor.css HTTP/1.1" 200 672
+INFO 2026-11-29 18:12:29,867 basehttp "GET /static/ckeditor/fixups.js HTTP/1.1" 200 168
+INFO 2026-11-29 18:12:29,895 basehttp "GET /static/ckeditor/ckeditor-init.js HTTP/1.1" 200 1526
+INFO 2026-11-29 18:12:29,978 basehttp "GET /kyadmin/products/add/ HTTP/1.1" 200 45295
+INFO 2026-11-29 18:12:30,019 basehttp "GET /static/ckeditor/ckeditor.css HTTP/1.1" 200 672
+INFO 2026-11-29 18:12:30,019 basehttp "GET /static/ckeditor/ckeditor-init.js HTTP/1.1" 200 1526
+INFO 2026-11-29 18:12:30,019 basehttp "GET /static/images/kaya/favicon_io/site.webmanifest HTTP/1.1" 200 436
+INFO 2026-11-29 18:12:30,042 basehttp "GET /static/ckeditor/fixups.js HTTP/1.1" 200 168
+INFO 2026-11-29 18:12:30,164 basehttp - Broken pipe from ('127.0.0.1', 52089)
+INFO 2026-11-29 18:12:30,171 basehttp "GET /static/ckeditor/ckeditor/ckeditor.js HTTP/1.1" 200 759716
+INFO 2026-11-29 18:12:30,354 basehttp "GET /static/images/kaya/favicon_io/favicon.png HTTP/1.1" 200 28822
+INFO 2026-11-29 18:12:37,585 basehttp "GET /kyadmin/products/ HTTP/1.1" 200 41209
+INFO 2026-11-29 18:12:39,614 basehttp "GET /kyadmin/products/12/edit/ HTTP/1.1" 200 95084
+INFO 2026-11-29 18:12:39,747 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/22.jpg HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:39,758 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/11.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:39,761 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/22.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:39,769 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/22_y32vzpx.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:39,769 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/rama1_tkTbeoJ.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:39,914 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/33_TxsW2yD.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:40,191 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/84534fd6-25ff-4c1f-8fdb-33.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:40,234 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/blue-1.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:40,252 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/33_QHJPQMd.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:40,253 basehttp "GET /media/images/products/gallery/product_banarasi-soft-silk-saree-with-rich-woven-zari-butti-designer-green/blue-blouse.png HTTP/1.1" 304 0
+INFO 2026-11-29 18:12:45,928 basehttp "POST /kyadmin/products/12/edit/ HTTP/1.1" 302 0
+INFO 2026-11-29 18:12:45,967 basehttp "GET /kyadmin/products/ HTTP/1.1" 200 41622
